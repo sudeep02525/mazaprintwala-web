@@ -16,13 +16,14 @@ export const useCartStore = create((set, get) => ({
         items: cart.items || [],
         cartTotal: cart.cartTotal || 0,
         isLoading: false,
+        fetchError: null,
       });
       return cart;
     } catch (err) {
-      set({
-        isLoading: false,
-        error: err.response?.data?.message || err.message || 'Failed to fetch cart',
-      });
+      const msg = err.response?.data?.message || err.message || 'Failed to fetch cart';
+      // Kept apart from `error` so the page can tell "the cart is empty" from
+      // "we could not load the cart".
+      set({ isLoading: false, error: msg, fetchError: msg });
       return { items: [], cartTotal: 0 };
     }
   },

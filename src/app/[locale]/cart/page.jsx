@@ -29,7 +29,7 @@ const formatFieldLabel = (key) => {
 };
 
 export default function CartPage() {
-  const { items, cartTotal, isLoading, error, fetchCart, updateItemQuantity, removeItem, clearCart } = useCartStore();
+  const { items, cartTotal, isLoading, error, fetchError, fetchCart, updateItemQuantity, removeItem, clearCart } = useCartStore();
   const { settings, fetchSettings } = useSettingsStore();
   const [updatingId, setUpdatingId] = useState(null);
   const [errorMessage, setErrorMessage] = useState(null);
@@ -154,6 +154,18 @@ export default function CartPage() {
           <Card className="p-16 text-center space-y-4 border-[var(--border)]">
             <RefreshCw className="w-10 h-10 text-[#0082CA] animate-spin mx-auto" />
             <p className="text-xs font-bold text-[var(--text-muted)] uppercase tracking-wider">Syncing shopping cart items...</p>
+          </Card>
+        ) : fetchError && items.length === 0 ? (
+          /* A failed request must never look like an empty cart */
+          <Card className="p-12 text-center max-w-2xl mx-auto space-y-5 border-[var(--border)]">
+            <div className="w-16 h-16 bg-red-50 rounded-full flex items-center justify-center mx-auto text-red-500 border border-red-100">
+              <AlertCircle className="w-8 h-8" />
+            </div>
+            <div className="space-y-2">
+              <h2 className="text-xl font-black text-[var(--text-main)]">Could not load your cart</h2>
+              <p className="text-xs sm:text-sm text-[var(--text-muted)] max-w-md mx-auto">{fetchError}</p>
+            </div>
+            <Button variant="primary" size="md" onClick={() => fetchCart()}>Try again</Button>
           </Card>
         ) : items.length === 0 ? (
           /* Empty Cart State */

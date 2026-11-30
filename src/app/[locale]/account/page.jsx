@@ -501,6 +501,19 @@ export default function AccountPage() {
                   <div className="py-12 flex justify-center">
                     <Loader2 className="w-6 h-6 animate-spin text-[#0082CA]" />
                   </div>
+                ) : addressesError && addresses.length === 0 ? (
+                  <div className="text-center py-12 px-4 bg-[var(--bg-subtle)] rounded-2xl border border-dashed border-[var(--border)]">
+                    <AlertCircle className="w-10 h-10 text-red-400 mx-auto mb-3" />
+                    <h3 className="text-sm font-bold text-[var(--text-main)]">Could not load your addresses</h3>
+                    <p className="text-xs text-[var(--text-faint)] mt-1 max-w-sm mx-auto">{addressesError}</p>
+                    <button
+                      type="button"
+                      onClick={() => fetchAddresses()}
+                      className="mt-4 px-5 py-2.5 rounded-lg bg-[#0082CA] text-white text-xs font-bold"
+                    >
+                      Try again
+                    </button>
+                  </div>
                 ) : addresses.length === 0 ? (
                   <div className="text-center py-12 px-4 bg-[var(--bg-subtle)] rounded-2xl border border-dashed border-[var(--border)]">
                     <MapPin className="w-10 h-10 text-[var(--text-faint)] mx-auto mb-3" />

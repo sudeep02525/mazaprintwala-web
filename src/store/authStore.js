@@ -121,14 +121,19 @@ export const useAuthStore = create((set) => ({
 
   addresses: [],
   addressesLoading: false,
+  addressesError: null,
 
   fetchAddresses: async () => {
-    set({ addressesLoading: true });
+    set({ addressesLoading: true, addressesError: null });
     try {
       const res = await axiosInstance.get('/auth/addresses');
-      set({ addresses: res.data?.addresses || [], addressesLoading: false });
+      set({ addresses: res.data?.addresses || [], addressesLoading: false, addressesError: null });
     } catch (error) {
-      set({ addressesLoading: false });
+      // Keep the list we already had: a stale list beats a false "none saved".
+      set({
+        addressesLoading: false,
+        addressesError: error?.response?.data?.message || 'Could not load your addresses',
+      });
     }
   },
 

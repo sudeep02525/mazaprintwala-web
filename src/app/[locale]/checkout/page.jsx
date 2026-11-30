@@ -18,6 +18,7 @@ export default function CheckoutPage() {
   const {
     draft,
     deliveryMethods,
+    deliveryMethodsError,
     isLoading,
     error,
     currentStep,
@@ -73,6 +74,17 @@ export default function CheckoutPage() {
             <RefreshCw className="w-10 h-10 text-[#0082CA] animate-spin mx-auto" />
             <p className="text-xs font-bold text-[var(--text-muted)] uppercase tracking-wider">Verifying cart specifications and calculating pricing...</p>
           </Card>
+        ) : !draft && error ? (
+          <Card className="p-12 text-center max-w-lg mx-auto space-y-6 border-[var(--border)]">
+            <div className="w-16 h-16 bg-red-50 rounded-full flex items-center justify-center mx-auto text-red-500 border border-red-100">
+              <AlertCircle className="w-8 h-8" />
+            </div>
+            <div className="space-y-2">
+              <h2 className="text-xl font-black text-[var(--text-main)]">Could not start checkout</h2>
+              <p className="text-xs text-[var(--text-muted)] font-normal leading-relaxed">{error}</p>
+            </div>
+            <Button variant="primary" size="md" onClick={() => initCheckout()}>Try again</Button>
+          </Card>
         ) : !draft ? (
           <Card className="p-12 text-center max-w-lg mx-auto space-y-6 border-[var(--border)]">
             <div className="w-16 h-16 bg-[var(--hover)] rounded-full flex items-center justify-center mx-auto text-[#0082CA]">
@@ -126,6 +138,7 @@ export default function CheckoutPage() {
                   pinCode={draft.deliveryAddress?.pinCode}
                   isLoading={isLoading}
                   onFetchMethods={(pin) => fetchDeliveryMethods(pin)}
+                  error={deliveryMethodsError}
                   onSelect={(ruleId) => selectDeliveryRule(ruleId)}
                   onBack={() => setStep(3)}
                 />

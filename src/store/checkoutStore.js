@@ -54,11 +54,11 @@ export const useCheckoutStore = create((set, get) => ({
     try {
       const response = await axiosInstance.get(`/checkout/delivery-methods?pinCode=${pinCode}`);
       const methods = response.data?.deliveryMethods || [];
-      set({ deliveryMethods: methods, isLoading: false });
+      set({ deliveryMethods: methods, isLoading: false, deliveryMethodsError: null });
       return { success: true, methods };
     } catch (err) {
       const msg = err.response?.data?.message || err.message || 'Failed to fetch delivery methods';
-      set({ isLoading: false, error: msg, deliveryMethods: [] });
+      set({ isLoading: false, error: msg, deliveryMethods: [], deliveryMethodsError: msg });
       return { success: false, error: msg };
     }
   },

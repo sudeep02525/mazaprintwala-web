@@ -15,6 +15,7 @@ export default function DeliveryMethodSection({
   onBack,
   onFetchMethods,
   pinCode,
+  error,
 }) {
   const [selected, setSelected] = useState('');
   const effectiveSelected = selected || selectedRuleId || (methods.length > 0 ? methods[0]._id : '');
@@ -46,6 +47,13 @@ export default function DeliveryMethodSection({
         <div className="py-12 flex justify-center items-center">
           <div className="animate-spin rounded-full h-8 w-8 border-b-2 border-[#0082CA]"></div>
         </div>
+      ) : error ? (
+        <Alert variant="error" title="Could not load delivery options">
+          {error} - this is not a problem with your PIN code.
+          <button type="button" onClick={() => onFetchMethods(pinCode)} className="ml-2 underline font-bold">
+            Try again
+          </button>
+        </Alert>
       ) : methods.length === 0 ? (
         <Alert variant="error" title="Delivery Unavailable">
           No delivery methods found for PIN Code {pinCode}. Please verify your delivery address PIN code.
