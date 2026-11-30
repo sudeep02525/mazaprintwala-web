@@ -3,7 +3,7 @@ import { getImageUrl } from '@/utils/getImageUrl.js';
 
 import React, { useState, useRef } from 'react';
 import { motion, useMotionValue, useSpring, useMotionTemplate, AnimatePresence } from 'framer-motion';
-import { Sparkles, ZoomIn, ShieldCheck, Package, Layers } from 'lucide-react';
+import { Sparkles, ShieldCheck, Package, Layers } from 'lucide-react';
 import { cn } from '@/lib/utils.js';
 
 export default function ProductGallery({ product }) {
@@ -92,14 +92,6 @@ export default function ProductGallery({ product }) {
           <div className="flex flex-col items-center justify-center text-[var(--text-faint)] space-y-2 p-8">
             <Package className="w-16 h-16 stroke-1" />
             <span className="text-xs font-bold uppercase tracking-wider text-[var(--text-muted)]">Standard Print Preview</span>
-          </div>
-        )}
-
-        {/* Hover zoom hint badge */}
-        {!isZoomed && images.length > 0 && (
-          <div className="absolute top-3 right-3 bg-[var(--bg-card)] backdrop-blur-xs text-[var(--text-main)] text-[11px] font-semibold px-2.5 py-1 rounded-full border border-[var(--border)] shadow-xs flex items-center gap-1.5 pointer-events-none opacity-80 hover:opacity-100 transition-opacity">
-            <ZoomIn className="w-3.5 h-3.5 text-[#0082CA]" />
-            <span>Hover to zoom</span>
           </div>
         )}
       </div>
