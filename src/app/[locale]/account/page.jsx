@@ -39,6 +39,7 @@ export default function AccountPage() {
     changePassword,
     addresses,
     addressesLoading,
+    addressesError,
     fetchAddresses,
     addAddress,
     updateAddress,
