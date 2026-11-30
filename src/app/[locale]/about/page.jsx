@@ -65,18 +65,16 @@ export default async function AboutPage({ params }) {
         ? `Maza Printwala की शुरुआत एक स्पष्ट उद्देश्य के साथ हुई: भारत के हर छोटे-बड़े व्यवसाय, डिज़ाइन एजेंसी और उद्यम को बिना किसी रुकावट के अंतरराष्ट्रीय स्तर की मुद्रण सेवा उपलब्ध कराना।\n\nवर्षों में हमने आधुनिक 4-कलर और 6-कलर ऑफ़सेट मशीनों, डिजिटल फ़ॉइल और स्पॉट यूवी स्टेशनों और अत्याधुनिक डायरेक्ट-टू-गारमेंट सेटअप में निवेश किया है।\n\nआज चाहे आपको 100 विलासी बिजनेस कार्ड चाहिए हों या 50,000 कॉर्पोरेट पैकेजिंग बॉक्स, हमारी समर्पित टीम रंग सटीकता, समय पर डिलीवरी और पारदर्शी फैक्ट्री दरों की गारंटी देती है।`
         : locale === 'mr'
         ? `Maza Printwala ची स्थापना एका स्पष्ट उद्दिष्टाने झाली: भारतातील प्रत्येक व्यवसाय, डिझायनर आणि उद्योगाला आंतरराष्ट्रीय दर्जाची छपाई सेवा सहज उपलब्ध करून देणे.\n\nवर्षानुवर्षे आम्ही आधुनिक ऑफसेट मशिन्स, डिजिटल फॉइल आणि स्पॉट यूव्ही, तसेच अत्याधुनिक डायरेक्ट-टू-गारमेंट युनिट्समध्ये गुंतवणूक केली आहे.\n\nआज तुम्हाला 100 लक्झरी बिझनेस कार्ड्स हवे असोत किंवा 50,000 कॉर्पोरेट बॉक्स, आमची टीम रंग अचूकता आणि वेळेवर वितरणाची खात्री देते.`
-        : `Founded with a mission to eliminate print complexity, Maza Printwala empowers brands, creative agencies, and growing startups across India with world-class printing solutions.\n\nOver the years, we have invested continuously in high-precision Heidelberg offset presses, digital foil and spot-UV finishing stations, and direct-to-garment apparel printing facilities.\n\nWhether you need 100 luxury tactile visiting cards or 50,000 corrugated packaging boxes delivered across multiple branch offices, our manual quality inspection and calibrated color management ensure complete satisfaction.`
+        : `Founded with a mission to eliminate print complexity, Maza Printwala empowers brands, creative agencies, and growing startups across India with world-class printing solutions.\n\nOver the years, we have invested continuously in high-precision offset presses, digital foil and spot-UV finishing stations, and direct-to-garment apparel printing facilities.\n\nWhether you need 100 luxury tactile visiting cards or 50,000 corrugated packaging boxes delivered across multiple branch offices, our manual quality inspection and calibrated color management ensure complete satisfaction.`
     )
   ).split('\n\n').filter(Boolean);
 
   const storyImage = about.storyImage || 'https://res.cloudinary.com/kz2pddnr/image/upload/v1795262678/maaza-printwala/images/cat_visiting_cards_new_1785478123231.jpg';
 
-  const stats = (Array.isArray(about.stats) && about.stats.length > 0) ? about.stats : [
-    { value: '50,000+', label: locale === 'hi' ? 'संतुष्ट ग्राहक' : locale === 'mr' ? 'समाधानी ग्राहक' : 'Happy Clients' },
-    { value: '1.2M+', label: locale === 'hi' ? 'ऑर्डर्स डिलीवर' : locale === 'mr' ? 'ऑर्डर्स पूर्ण' : 'Orders Shipped' },
-    { value: '99.8%', label: locale === 'hi' ? 'गुणवत्ता दर' : locale === 'mr' ? 'गुणवत्ता हमी' : 'Quality SLA' },
-    { value: '25,000+', label: locale === 'hi' ? 'पिन कोड्स कवर्ड' : locale === 'mr' ? 'पिन कोड्स कव्हर' : 'Pin Codes Covered' },
-  ];
+  // Numbers only appear when the admin enters them in the CMS. "1.2M orders" or a
+  // "99.8% SLA" cannot be supported on a new storefront, so the fallback is empty
+  // and the block does not render.
+  const stats = (Array.isArray(about.stats) && about.stats.length > 0) ? about.stats : [];
 
   const values = (Array.isArray(about.values) && about.values.length > 0) ? about.values : [
     {
@@ -104,7 +102,7 @@ export default async function AboutPage({ params }) {
         ? 'विश्वसनीय कूरियर भागीदारों द्वारा पूरे भारत में त्वरित और सुरक्षित ट्रैकेबल डिलीवरी।'
         : locale === 'mr'
         ? 'विश्वासू कुरिअर भागीदारांद्वारे संपूर्ण भारतात जलद आणि ट्रॅक करण्यायोग्य डिलिव्हरी.'
-        : 'Insured, door-step delivery across 25,000+ pin codes with live GPS tracking updates.',
+        : 'Insured, door-step delivery across India, with order status updates at every stage.',
     },
   ];
 
@@ -125,7 +123,8 @@ export default async function AboutPage({ params }) {
           </p>
         </div>
 
-        {/* Stats Strip */}
+        {/* Stats Strip - only when the CMS actually supplies numbers */}
+        {stats.length > 0 && (
         <div className="grid grid-cols-2 md:grid-cols-4 gap-4">
           {stats.map((s, idx) => (
             <div
@@ -137,6 +136,7 @@ export default async function AboutPage({ params }) {
             </div>
           ))}
         </div>
+        )}
 
         {/* Story Section */}
         <div className="bg-[var(--bg-card)] rounded-2xl border border-[var(--border)] p-8 sm:p-12 shadow-sm grid grid-cols-1 lg:grid-cols-12 gap-10 items-center">

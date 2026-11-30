@@ -195,7 +195,7 @@ export default async function HomePage({ params }) {
             },
             { 
               q: locale === 'hi' ? 'क्या आप एक ही दिन में डिलीवरी प्रदान करते हैं?' : locale === 'mr' ? 'तुम्ही एकाच दिवशी डिलिव्हरी देता का?' : 'Does Maza Printwala provide same-day delivery?', 
-              a: locale === 'hi' ? 'चुनिंदा पिन कोड्स के लिए सेम-डे डिलीवरी उपलब्ध है।' : locale === 'mr' ? 'निवडक पिन कोडसाठी त्याच दिवशी डिलिव्हरी उपलब्ध आहे.' : 'Same-day delivery is available for select products and pin codes. Standard delivery takes 3-4 working days.' 
+              a: locale === 'hi' ? 'मुंबई में एक्सप्रेस डिलीवरी उसी दिन होती है। स्टैंडर्ड डिलीवरी में 5-7 कार्य दिवस और एक्सप्रेस में दूरी के हिसाब से 1-5 दिन लगते हैं।' : locale === 'mr' ? 'मुंबईत एक्स्प्रेस डिलिव्हरी त्याच दिवशी होते. स्टँडर्ड डिलिव्हरीला 5-7 कामकाजाचे दिवस आणि एक्स्प्रेसला अंतरानुसार 1-5 दिवस लागतात.' : 'Express delivery is same-day inside Mumbai. Standard delivery takes 5-7 working days and express takes 1-5 days depending on distance from Mumbai.' 
             },
             { 
               q: locale === 'hi' ? 'सबसे लोकप्रिय उत्पाद कौन से हैं?' : locale === 'mr' ? 'सर्वाधिक लोकप्रिय उत्पादने कोणती आहेत?' : 'What are the most popular products on Maza Printwala?', 
@@ -215,7 +215,7 @@ export default async function HomePage({ params }) {
             },
             { 
               q: locale === 'hi' ? 'क्या आप पूरे भारत में डिलीवरी करते हैं?' : locale === 'mr' ? 'तुम्ही संपूर्ण भारतात डिलिव्हरी करता का?' : 'Does Maza Printwala deliver across India?', 
-              a: locale === 'hi' ? 'हाँ, हम भारत में 25,000+ पिन कोड्स पर डिलीवर करते हैं।' : locale === 'mr' ? 'होय, आम्ही भारतात 25,000+ पिन कोडवर डिलिव्हरी करतो.' : 'Yes, we provide fast and secure pan-India shipping covering over 25,000+ pin codes.' 
+              a: locale === 'hi' ? 'हाँ। हम भारत के हर सर्विसेबल पिन कोड पर डिलीवर करते हैं; किसी भी प्रोडक्ट पेज पर अपना पिन डालें।' : locale === 'mr' ? 'होय. आम्ही भारतातील प्रत्येक सर्व्हिसेबल पिन कोडवर डिलिव्हरी करतो; कोणत्याही प्रॉडक्ट पेजवर तुमचा पिन टाका.' : 'Yes. We ship to every serviceable PIN code in India; enter your PIN on any product page to see the exact options and timeline.' 
             },
             { 
               q: locale === 'hi' ? 'किस प्रकार के दस्तावेज़ छपाई सेवाएँ उपलब्ध हैं?' : locale === 'mr' ? 'कोणत्या प्रकारच्या दस्तऐवज छपाई सेवा उपलब्ध आहेत?' : 'What types of document printing services are available?', 

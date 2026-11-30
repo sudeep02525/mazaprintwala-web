@@ -359,22 +359,9 @@ export function ProductDetailContent({ slug, fallbackCategorySlug, fallbackCateg
           {/* Header Section */}
           <div>
             <h1 className="text-[28px] sm:text-3xl font-bold text-[var(--text-main)] mb-1">{getProductName(product.name)}</h1>
-            <div className="flex items-center gap-1.5 text-sm font-medium text-[var(--text-main)] mb-4">
-              <div className="flex text-[#ff9900]">
-                <Star className="w-4 h-4 fill-current" />
-                <Star className="w-4 h-4 fill-current" />
-                <Star className="w-4 h-4 fill-current" />
-                <Star className="w-4 h-4 fill-current" />
-                <Star className="w-4 h-4 fill-current" />
-              </div>
-              <span className="font-bold">4.5</span>
-              <span className="underline cursor-pointer">(1611)</span>
-            </div>
-            
             <p className="text-[15px] font-bold text-[var(--text-main)] mb-4">Personalized cards with a professional look.</p>
             
             <ul className="list-disc pl-5 text-[15px] text-[var(--text-main)] space-y-1 mb-4">
-              <li>4000+ design options available</li>
               <li>Standard glossy or matte paper included</li>
               <li>Need help in designing? You can avail our <span className="underline cursor-pointer">Design Services</span></li>
               <li>Express delivery is same-day for Mumbai PIN codes and 1-5 days for the rest of India, depending on distance from our Kurla hub.</li>
@@ -872,11 +859,6 @@ export function ProductDetailContent({ slug, fallbackCategorySlug, fallbackCateg
                     '@type': 'Organization',
                     name: 'Maza Printwala',
                   },
-                },
-                aggregateRating: {
-                  '@type': 'AggregateRating',
-                  ratingValue: '4.8',
-                  reviewCount: '1611',
                 },
               }),
             }}

@@ -59,7 +59,7 @@ export default function RootNotFound() {
             </p>
             <div className="flex flex-wrap gap-2 justify-center">
               {[
-                { label: 'Visiting Cards', href: '/visiting-cards' },
+                { label: 'Visiting Cards', href: '/business-printing' },
                 { label: 'Custom Apparel', href: '/custom-apparel' },
                 { label: 'Signage & Banners', href: '/signage-banners' },
                 { label: 'Packaging', href: '/packaging' },

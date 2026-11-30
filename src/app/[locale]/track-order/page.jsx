@@ -33,15 +33,18 @@ export default function TrackOrderPage() {
     }
   };
 
+  // The API sends upper-case enum values (ORDER_RECEIVED, DISPATCHED, ...).
   const getStatusColor = (status) => {
-    switch(status) {
-      case 'Delivered': return 'bg-emerald-100 text-emerald-700 border-emerald-200';
-      case 'Shipped': return 'bg-blue-100 text-blue-700 border-blue-200';
-      case 'Processing': return 'bg-amber-100 text-amber-700 border-amber-200';
-      case 'Cancelled': return 'bg-red-100 text-red-700 border-red-200';
-      default: return 'bg-[var(--hover)] text-[var(--text-main)] border-[var(--border)]';
+    switch (status) {
+      case 'DELIVERED': return 'bg-emerald-100 text-emerald-700 border-emerald-200';
+      case 'DISPATCHED': return 'bg-blue-100 text-blue-700 border-blue-200';
+      case 'CANCELLED': return 'bg-red-100 text-red-700 border-red-200';
+      default: return 'bg-amber-100 text-amber-700 border-amber-200';
     }
   };
+
+  const prettyStatus = (value) =>
+    String(value || 'ORDER_RECEIVED').toLowerCase().replace(/_/g, ' ').replace(/^./, (c) => c.toUpperCase());
 
   return (
     <div className="min-h-[80vh] bg-[var(--bg-subtle)] py-12 px-4">
@@ -79,8 +82,8 @@ export default function TrackOrderPage() {
                 <p className="text-xs font-bold text-[var(--text-faint)] uppercase tracking-widest mb-1">Order Details</p>
                 <h2 className="text-xl font-extrabold text-[var(--text-main)]">{order.orderNumber || order._id}</h2>
               </div>
-              <div className={`px-4 py-1.5 rounded-full border text-sm font-bold ${getStatusColor(order.status)}`}>
-                {order.status || 'Received'}
+              <div className={`px-4 py-1.5 rounded-full border text-sm font-bold ${getStatusColor(order.fulfilmentStatus || order.orderStatus)}`}>
+                {prettyStatus(order.fulfilmentStatus || order.orderStatus)}
               </div>
             </div>
             
@@ -97,7 +100,7 @@ export default function TrackOrderPage() {
                 <CreditCard className="w-5 h-5 text-[var(--text-faint)] mt-0.5" />
                 <div>
                   <p className="text-xs font-bold text-[var(--text-muted)] uppercase tracking-wider mb-1">Total Amount</p>
-                  <p className="text-sm font-semibold text-[var(--text-main)]">₹{order.totalAmount}</p>
+                  <p className="text-sm font-semibold text-[var(--text-main)]">₹{Number(order.finalPayableAmount ?? 0).toLocaleString('en-IN')}</p>
                 </div>
               </div>
               
@@ -105,9 +108,9 @@ export default function TrackOrderPage() {
                 <Truck className="w-5 h-5 text-[var(--text-faint)] mt-0.5" />
                 <div>
                   <p className="text-xs font-bold text-[var(--text-muted)] uppercase tracking-wider mb-1">Shipping To</p>
-                  <p className="text-sm font-semibold text-[var(--text-main)]">{order.shippingAddress?.fullName}</p>
+                  <p className="text-sm font-semibold text-[var(--text-main)]">{order.deliveryAddress?.fullName}</p>
                   <p className="text-xs text-[var(--text-muted)] mt-0.5 line-clamp-2">
-                    {order.shippingAddress?.addressLine1}, {order.shippingAddress?.city}, {order.shippingAddress?.state} {order.shippingAddress?.pinCode}
+                    {order.deliveryAddress?.streetAddress}, {order.deliveryAddress?.city}, {order.deliveryAddress?.state} {order.deliveryAddress?.pinCode}
                   </p>
                 </div>
               </div>
@@ -126,7 +129,7 @@ export default function TrackOrderPage() {
                       <p className="text-xs font-medium text-[var(--text-muted)]">Qty: {item.quantity}</p>
                     </div>
                     <div className="text-sm font-bold text-[var(--text-main)]">
-                      ₹{item.price * item.quantity}
+                      ₹{Number(item.authoritativeLineTotal ?? (item.authoritativeUnitPrice || 0) * (item.quantity || 1)).toLocaleString('en-IN')}
                     </div>
                   </div>
                 ))}

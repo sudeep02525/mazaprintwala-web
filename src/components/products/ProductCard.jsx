@@ -30,7 +30,7 @@ export default function ProductCard({ product }) {
   }
   
   // Handle localized category name with fallback
-  let categoryName = product.category?.name || 'printvenue';
+  let categoryName = product.category?.name || '';
   if (product.category?.slug && t.has(`categories.${product.category.slug}`)) {
     categoryName = t(`categories.${product.category.slug}`);
   } else if (product.category?.name) {
@@ -87,7 +87,7 @@ export default function ProductCard({ product }) {
       <div className="flex flex-col text-left pt-2.5 sm:pt-3 flex-1">
         {/* Brand */}
         <span className="text-[10px] sm:text-[11px] text-[var(--text-muted)] font-medium mb-0.5 sm:mb-1">
-          {product.brand || categoryName || 'printvenue'}
+          {product.brand || categoryName || 'Maza Printwala'}
         </span>
 
         {/* Product Name */}
@@ -135,7 +135,7 @@ export default function ProductCard({ product }) {
           {/* Delivery Info */}
           <div className="flex items-center gap-1.5 mt-2">
             <span className="text-[11px] text-[#8dc63f] font-bold">
-              {locale === 'hi' ? '4 दिनों में डिलीवरी' : locale === 'mr' ? '4 दिवसात वितरण' : 'delivery within 4 days'}
+              {locale === 'hi' ? '5-7 कार्य दिवसों में डिलीवरी' : locale === 'mr' ? '5-7 कामकाजाच्या दिवसांत वितरण' : 'delivery in 5-7 business days'}
             </span>
             <Info className="w-3.5 h-3.5 text-[var(--text-faint)]" />
           </div>

@@ -9,7 +9,7 @@ export async function generateMetadata({ params }) {
       next: { revalidate: 3600 }
     });
     const data = await res.json();
-    const category = data?.category;
+    const category = data?.data?.category || data?.category;
     
     if (category) {
       return {

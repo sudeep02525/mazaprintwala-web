@@ -201,7 +201,7 @@ export default function OrderDetailPage() {
                     <p className="text-xs text-[var(--text-muted)]">Quantity: {item.quantity}</p>
                   </div>
                   <div className="text-sm font-bold text-[var(--text-main)]">
-                    {money((item.price || item.unitPrice || 0) * (item.quantity || 1))}
+                    {money(item.authoritativeLineTotal ?? (item.authoritativeUnitPrice || 0) * (item.quantity || 1))}
                   </div>
                 </div>
               ))}
@@ -214,12 +214,12 @@ export default function OrderDetailPage() {
               <h2 className="text-sm font-bold uppercase tracking-wider text-[var(--text-main)] mb-4 flex items-center gap-2">
                 <MapPin className="w-4 h-4 text-[#0082CA]" /> Shipping address
               </h2>
-              <p className="text-sm font-bold text-[var(--text-main)]">{order.shippingAddress?.fullName}</p>
+              <p className="text-sm font-bold text-[var(--text-main)]">{order.deliveryAddress?.fullName}</p>
               <p className="text-sm text-[var(--text-muted)] mt-1 leading-relaxed">
-                {order.shippingAddress?.addressLine1}
-                {order.shippingAddress?.addressLine2 ? `, ${order.shippingAddress.addressLine2}` : ''}
+                {order.deliveryAddress?.streetAddress}
+                {order.deliveryAddress?.addressLine2 ? `, ${order.deliveryAddress.addressLine2}` : ''}
                 <br />
-                {order.shippingAddress?.city}, {order.shippingAddress?.state} {order.shippingAddress?.pinCode}
+                {order.deliveryAddress?.city}, {order.deliveryAddress?.state} {order.deliveryAddress?.pinCode}
               </p>
               {order.contactDetails?.phone && (
                 <p className="text-sm text-[var(--text-muted)] mt-2">{order.contactDetails.phone}</p>

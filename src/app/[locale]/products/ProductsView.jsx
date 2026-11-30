@@ -148,7 +148,7 @@ export function CatalogueContent() {
     queryKey: ['categories'],
     queryFn: async () => {
       const res = await axiosInstance.get('/categories');
-      return Array.isArray(res) ? res : (res?.data || res?.categories || []);
+      return Array.isArray(res) ? res : (res?.data?.categories || res?.categories || []);
     },
     retry: false,
     staleTime: 5 * 60 * 1000,
@@ -166,7 +166,7 @@ export function CatalogueContent() {
     retry: false,
   });
 
-  const categories = catData?.data?.categories || [];
+  const categories = Array.isArray(catData) ? catData : (catData?.data?.categories || []);
   const rawProducts = prodData?.data?.products || [];
 
   const activeCatObj = useMemo(() => {

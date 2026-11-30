@@ -6,7 +6,7 @@ import axiosInstance from '@/services/axiosInstance.js';
 
 export default function ProductReviews({ productId, productName }) {
   const [reviews, setReviews] = useState([]);
-  const [stats, setStats] = useState({ count: 0, avgRating: 5.0, distribution: {} });
+  const [stats, setStats] = useState({ count: 0, avgRating: 0, distribution: {} });
   const [isLoading, setIsLoading] = useState(true);
   const [isModalOpen, setIsModalOpen] = useState(false);
   const [rating, setRating] = useState(5);
@@ -24,7 +24,7 @@ export default function ProductReviews({ productId, productName }) {
         setReviews(res.data.reviews || []);
         setStats({
           count: res.data.count || 0,
-          avgRating: res.data.avgRating || 5.0,
+          avgRating: Number.isFinite(res.data.avgRating) ? res.data.avgRating : 0,
           distribution: res.data.distribution || {},
         });
       }
