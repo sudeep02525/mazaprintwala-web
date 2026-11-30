@@ -1,13 +1,12 @@
 'use client';
 
 import { useState, useEffect, Suspense, use, useRef } from 'react';
-import { Link, useRouter } from '@/i18n/routing.js';
+import { Link } from '@/i18n/routing.js';
 import { useQuery } from '@tanstack/react-query';
 import { ChevronRight, Home, ShieldCheck, Truck, HelpCircle, FileText, CheckCircle2, Package, MapPin, Star, AlertCircle, RotateCcw, ChevronDown, Image, CloudUpload, Zap, Palette, Layers, Sparkles, ArrowRight } from 'lucide-react';
 import { useTranslations, useLocale } from 'next-intl';
 import axiosInstance from '../../../../services/axiosInstance.js';
 import { useConfiguratorStore } from '@/store/configuratorStore.js';
-import { useCartStore } from '@/store/cartStore.js';
 import ProductGallery from '@/components/configurator/ProductGallery.jsx';
 import SchemaConfigurator from '@/components/configurator/SchemaConfigurator.jsx';
 
@@ -25,33 +24,7 @@ export function ProductDetailContent({ slug, fallbackCategorySlug, fallbackCateg
   const [isCalculating, setIsCalculating] = useState(false);
   const tCategory = useTranslations('categories');
   const t = useTranslations('product');
-  const router = useRouter();
-  const addItemToCart = useCartStore((s) => s.addItemToCart);
-  const [addingToCart, setAddingToCart] = useState(false);
-  const [cartNotice, setCartNotice] = useState(null);
 
-  // The page had no way to buy: both CTAs opened the template modal, so nothing
-  // ever reached the cart.
-  const handleAddToCart = async (goToCheckout = false) => {
-    if (!product?._id || addingToCart) return;
-    setAddingToCart(true);
-    setCartNotice(null);
-    const res = await addItemToCart({
-      productId: product._id,
-      configuration,
-      quantity,
-    });
-    setAddingToCart(false);
-    if (!res?.success) {
-      setCartNotice({ type: 'error', message: res?.error || t('cartFailed') });
-      return;
-    }
-    if (goToCheckout) {
-      router.push('/checkout');
-      return;
-    }
-    setCartNotice({ type: 'success', message: t('addedToCart') });
-  };
   const locale = useLocale();
 
   const [isOpen, setIsOpen] = useState(false);
@@ -714,32 +687,6 @@ export function ProductDetailContent({ slug, fallbackCategorySlug, fallbackCateg
 
           {/* CTAs */}
           <div className="space-y-3 pt-4 border-t border-[var(--border)]">
-            <div className="flex gap-2">
-              <button
-                type="button"
-                onClick={() => handleAddToCart(false)}
-                disabled={addingToCart || !product?._id}
-                className="flex-1 bg-[var(--bg-card)] hover:bg-[var(--bg-subtle)] border-2 border-[#0082CA] text-[#0082CA] font-bold text-[15px] py-3.5 px-4 rounded-lg flex items-center justify-center gap-2 transition-colors disabled:opacity-50 disabled:cursor-not-allowed cursor-pointer"
-              >
-                <Package className="w-5 h-5" />
-                {addingToCart ? t('adding') : t('addToCart')}
-              </button>
-              <button
-                type="button"
-                onClick={() => handleAddToCart(true)}
-                disabled={addingToCart || !product?._id}
-                className="flex-1 bg-[#0082CA] hover:bg-[#0068A2] text-white font-bold text-[15px] py-3.5 px-4 rounded-lg flex items-center justify-center gap-2 transition-colors disabled:opacity-50 disabled:cursor-not-allowed cursor-pointer"
-              >
-                {t('buyNow')} <ArrowRight className="w-5 h-5" />
-              </button>
-            </div>
-
-            {cartNotice && (
-              <p className={`text-xs font-bold ${cartNotice.type === 'error' ? 'text-red-600' : 'text-emerald-600'}`}>
-                {cartNotice.message}
-              </p>
-            )}
-
             <button
               onClick={() => setIsModalOpen(true)}
               className="w-full bg-[#0082CA] hover:bg-[#0068A2] text-white font-bold text-[15px] py-3.5 px-4 rounded-lg flex items-center justify-center gap-2 transition-colors shadow-sm cursor-pointer"
