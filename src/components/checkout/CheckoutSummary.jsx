@@ -28,9 +28,6 @@ export default function CheckoutSummary({ draft, isLoading, onPreparePayment, cu
   const [isPayingOnline, setIsPayingOnline] = useState(false);
   const [paymentError, setPaymentError] = useState(null);
   const [paymentSuccessData, setPaymentSuccessData] = useState(null);
-  // The customer picks the method on OUR screen; the gateway then only offers the
-  // input for that one method instead of its full method list.
-  const [preferredMethod, setPreferredMethod] = useState('upi');
 
   if (!draft) return null;
 
@@ -81,15 +78,6 @@ export default function CheckoutSummary({ draft, isLoading, onPreparePayment, cu
         },
         theme: {
           color: '#0082CA',
-        },
-        // Only the method chosen on our page is offered by the gateway.
-        method: {
-          upi: preferredMethod === 'upi',
-          card: preferredMethod === 'card',
-          netbanking: preferredMethod === 'netbanking',
-          wallet: preferredMethod === 'wallet',
-          emi: false,
-          paylater: false,
         },
         handler: async (response) => {
           try {
@@ -312,39 +300,8 @@ export default function CheckoutSummary({ draft, isLoading, onPreparePayment, cu
               </span>
             </div>
             <p className="text-[11px] text-[var(--text-muted)] leading-relaxed">
-              Choose how you want to pay. UPI, cards, netbanking and wallets are all processed by Razorpay.
+              Pay securely via UPI (Google Pay, PhonePe, Paytm), Credit/Debit Cards, or NetBanking.
             </p>
-
-            <div className="grid grid-cols-2 gap-2">
-              {[
-                { id: 'upi', label: 'UPI', hint: 'GPay, PhonePe, Paytm' },
-                { id: 'card', label: 'Card', hint: 'Credit / Debit' },
-                { id: 'netbanking', label: 'NetBanking', hint: 'All major banks' },
-                { id: 'wallet', label: 'Wallet', hint: 'Paytm, Amazon Pay' },
-              ].map((m) => (
-                <button
-                  key={m.id}
-                  type="button"
-                  onClick={() => setPreferredMethod(m.id)}
-                  aria-pressed={preferredMethod === m.id}
-                  className={`text-left px-3 py-2.5 rounded-lg border-2 transition-colors cursor-pointer ${
-                    preferredMethod === m.id
-                      ? 'border-[#0082CA] bg-[#0082CA]/10'
-                      : 'border-[var(--border)] bg-[var(--bg-card)] hover:border-[var(--border-strong)]'
-                  }`}
-                >
-                  <span className="block text-xs font-bold text-[var(--text-main)]">{m.label}</span>
-                  <span className="block text-[10px] text-[var(--text-muted)]">{m.hint}</span>
-                </button>
-              ))}
-            </div>
-
-            <p className="text-[10px] text-[var(--text-muted)]">
-              {preferredMethod === 'upi'
-                ? 'You will enter your UPI ID on the next step.'
-                : "Card and bank details are entered on Razorpay's secure page - they never touch our servers."}
-            </p>
-
             <Button
               variant="primary"
               size="md"
@@ -360,7 +317,7 @@ export default function CheckoutSummary({ draft, isLoading, onPreparePayment, cu
               ) : (
                 <>
                   <Lock className="w-3.5 h-3.5 mr-1.5" />
-                  <span>Pay ₹{total.toLocaleString('en-IN')}</span>
+                  <span>Pay ₹{total.toLocaleString('en-IN')} via Razorpay</span>
                 </>
               )}
             </Button>
