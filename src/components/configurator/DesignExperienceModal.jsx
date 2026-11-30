@@ -6,6 +6,7 @@ import { X, UploadCloud, LayoutTemplate, ArrowRight, ShieldCheck, Paintbrush } f
 import ArtworkUploader from './ArtworkUploader.jsx';
 import Modal from '../ui/Modal.jsx';
 import { useConfiguratorStore } from '@/store/configuratorStore.js';
+import DesignContextBar from './DesignContextBar.jsx';
 
 export default function DesignExperienceModal({ isOpen, onClose, product }) {
   const router = useRouter();
@@ -27,6 +28,9 @@ export default function DesignExperienceModal({ isOpen, onClose, product }) {
       maxWidth="max-w-4xl"
     >
       <div className="space-y-6 select-none">
+        {/* What they already chose on the product page stays visible here */}
+        <DesignContextBar />
+
         {!selectedExp ? (
           <div className="space-y-6">
             <div className="text-center max-w-lg mx-auto space-y-1">

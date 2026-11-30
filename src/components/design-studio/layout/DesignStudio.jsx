@@ -38,6 +38,7 @@ import {
 import { useSearchParams, useRouter } from 'next/navigation';
 import { templateEngine } from '../engines/TemplateEngine.js';
 import axiosInstance from '../../../services/axiosInstance.js';
+import { useConfiguratorStore } from '../../../store/configuratorStore.js';
 import { useSettingsStore } from '@/store/settingsStore.js';
 import * as fabric from 'fabric';
 import { deepClone, safeJsonParse } from '@/lib/devkit';
@@ -136,6 +137,12 @@ export default function DesignStudio({ slug }) {
 
   // Print Guides (Bleed & Safe Area)
   const [showGuides, setShowGuides] = useState(true);
+
+  // Live price, the same number the product page showed, so designing never hides
+  // the cost.
+  const { quantity: cfgQuantity, priceResult: cfgPrice } = useConfiguratorStore();
+  const liveUnit = Number(cfgPrice?.finalUnitPrice || cfgPrice?.unitPrice || 0);
+  const liveTotal = Number(cfgPrice?.totalPrice || (liveUnit && cfgQuantity ? liveUnit * cfgQuantity : 0));
 
   // Save Draft Feedback
   const [draftSavedMsg, setDraftSavedMsg] = useState(false);
@@ -742,6 +749,18 @@ export default function DesignStudio({ slug }) {
         </div>
 
         <div className="flex items-center gap-2">
+          {liveTotal > 0 && (
+            <div className="hidden sm:flex flex-col items-end mr-2 leading-tight">
+              <span className="text-sm font-black text-[var(--text-main)]">
+                ₹{liveTotal.toLocaleString('en-IN', { maximumFractionDigits: 2 })}
+              </span>
+              <span className="text-[10px] font-semibold text-[var(--text-muted)]">
+                {Number(cfgQuantity || 0).toLocaleString('en-IN')} units
+                {liveUnit > 0 ? ` · ₹${liveUnit.toFixed(2)} each` : ''}
+              </span>
+            </div>
+          )}
+
           {/* Undo Button */}
           <button 
             type="button" 

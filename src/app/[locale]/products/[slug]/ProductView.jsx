@@ -699,6 +699,13 @@ export function ProductDetailContent({ slug, fallbackCategorySlug, fallbackCateg
             >
               Upload Your Own Design <CloudUpload className="w-5 h-5 text-[#0082CA]" />
             </button>
+
+            <Link
+              href={`/products/${slug}/designs?qty=${quantity}`}
+              className="block text-center text-xs font-bold text-[#0082CA] hover:underline pt-1"
+            >
+              View all {product?.name ? `${product.name} ` : ''}designs →
+            </Link>
           </div>
 
           {/* Print Accordions (Specs, Paper Guide, Artwork Guidelines, FAQ) */}
