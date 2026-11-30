@@ -109,10 +109,11 @@ export default function DesignGalleryPage({ params }) {
   });
 
   const { data: templates = [], isLoading } = useQuery({
-    queryKey: ['templates', slug],
+    queryKey: ['product-templates', slug],
     queryFn: async () => {
       const res = await axiosInstance.get(`/templates/product/${slug}`);
-      return res.data?.templates || res.templates || [];
+      const list = res.data?.templates || res.templates || [];
+      return Array.isArray(list) ? list : [];
     },
     retry: false,
   });
@@ -129,11 +130,12 @@ export default function DesignGalleryPage({ params }) {
 
   const unitPrice = Number(price?.finalUnitPrice || price?.unitPrice || 0);
 
+  const safeTemplates = Array.isArray(templates) ? templates : [];
   const filtered = useMemo(() => {
     const q = search.trim().toLowerCase();
-    if (!q) return templates;
-    return templates.filter((t) => String(t.name || '').toLowerCase().includes(q));
-  }, [templates, search]);
+    if (!q) return safeTemplates;
+    return safeTemplates.filter((t) => String(t.name || '').toLowerCase().includes(q));
+  }, [safeTemplates, search]);
 
   const openTemplate = (template, variant) => {
     let url = `/products/${slug}/design?templateId=${template._id}`;
@@ -231,7 +233,7 @@ export default function DesignGalleryPage({ params }) {
           <div className="text-center py-16 rounded-xl border border-dashed border-[var(--border)] bg-[var(--bg-card)]">
             <LayoutTemplate className="w-10 h-10 text-[var(--text-faint)] mx-auto mb-3" />
             <p className="text-sm font-bold text-[var(--text-main)]">
-              {templates.length === 0 ? 'No templates for this product yet' : 'No templates match that search'}
+              {safeTemplates.length === 0 ? 'No templates for this product yet' : 'No templates match that search'}
             </p>
             <p className="text-xs text-[var(--text-muted)] mt-1">
               You can still upload your own artwork from the product page.

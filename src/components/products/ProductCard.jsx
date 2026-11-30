@@ -41,7 +41,8 @@ export default function ProductCard({ product }) {
   }
   
   // Pricing logic
-  const currentPrice = product.basePrice || 999;
+  // No invented price: a product without basePrice shows 'Price on request'.
+  const currentPrice = Number(product.basePrice) || 0;
   const oldPrice = product.mrp || null;
   const hasDiscount = oldPrice && oldPrice > currentPrice;
   const discountPercent = hasDiscount ? Math.round(((oldPrice - currentPrice) / oldPrice) * 100) : 0;
@@ -120,7 +121,7 @@ export default function ProductCard({ product }) {
           {/* Price Row */}
           <div className="flex items-center flex-wrap gap-1.5 sm:gap-2 mt-1.5 sm:mt-2">
             <span className="bg-[var(--text-main)] text-[var(--bg-card)] text-[12px] sm:text-[13px] font-bold px-2 sm:px-2.5 py-0.5 sm:py-1 rounded shadow-sm">
-              ₹{currentPrice.toFixed(2)}
+              {currentPrice > 0 ? `₹${currentPrice.toFixed(2)}` : 'Price on request'}
             </span>
             {hasDiscount && (
               <span className="text-[10px] sm:text-[11px] text-[var(--text-faint)] line-through">

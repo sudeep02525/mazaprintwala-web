@@ -749,17 +749,9 @@ export default function DesignStudio({ slug }) {
         </div>
 
         <div className="flex items-center gap-2">
-          {liveTotal > 0 && (
-            <div className="hidden sm:flex flex-col items-end mr-2 leading-tight">
-              <span className="text-sm font-black text-[var(--text-main)]">
-                ₹{liveTotal.toLocaleString('en-IN', { maximumFractionDigits: 2 })}
-              </span>
-              <span className="text-[10px] font-semibold text-[var(--text-muted)]">
-                {Number(cfgQuantity || 0).toLocaleString('en-IN')} units
-                {liveUnit > 0 ? ` · ₹${liveUnit.toFixed(2)} each` : ''}
-              </span>
-            </div>
-          )}
+          {/* The price chip is hidden until the studio prices its own configuration.
+              Reading it from the product-page store showed a figure for a different
+              quantity than the one that goes into the cart. */}
 
           {/* Undo Button */}
           <button 

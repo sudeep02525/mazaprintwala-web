@@ -390,14 +390,14 @@ export function ProductDetailContent({ slug, fallbackCategorySlug, fallbackCateg
               {isCalculating ? (
                 <span className="h-8 w-24 bg-[var(--border)] rounded animate-pulse block"></span>
               ) : (
-                `₹${(priceResult?.totalPrice || product?.basePrice || 200).toFixed(2)}`
+                priceResult?.totalPrice != null ? `₹${Number(priceResult.totalPrice).toFixed(2)}` : 'Price on request'
               )}
             </div>
             <div className="text-[15px] text-[var(--text-muted)] flex items-center h-5">
               {isCalculating ? (
                 <span className="h-4 w-32 bg-[var(--border)] rounded animate-pulse block"></span>
               ) : (
-                `₹${(priceResult?.finalUnitPrice || priceResult?.unitPrice || 2.0).toFixed(2)} each / ${quantity} units`
+                priceResult ? `₹${Number(priceResult.finalUnitPrice || priceResult.unitPrice || 0).toFixed(2)} each / ${quantity} units` : ''
               )}
             </div>
           </div>
@@ -571,11 +571,11 @@ export function ProductDetailContent({ slug, fallbackCategorySlug, fallbackCateg
               {/* Volume Discount Table */}
               <div className="grid grid-cols-2 sm:grid-cols-5 gap-2 pt-1">
                 {(priceResult?.tiers || [
-                  { quantity: 100, unitPrice: (priceResult?.unitPrice || 2.0), discountPercent: 0 },
-                  { quantity: 250, unitPrice: (priceResult?.unitPrice || 2.0) * 0.9, discountPercent: 10 },
-                  { quantity: 500, unitPrice: (priceResult?.unitPrice || 2.0) * 0.8, discountPercent: 20, popular: true },
-                  { quantity: 1000, unitPrice: (priceResult?.unitPrice || 2.0) * 0.65, discountPercent: 35, bestValue: true },
-                  { quantity: 2500, unitPrice: (priceResult?.unitPrice || 2.0) * 0.52, discountPercent: 48 },
+                  { quantity: 100, unitPrice: priceResult?.unitPrice || 0, discountPercent: 0 },
+                  { quantity: 250, unitPrice: (priceResult?.unitPrice || 0) * 0.9, discountPercent: 10 },
+                  { quantity: 500, unitPrice: (priceResult?.unitPrice || 0) * 0.8, discountPercent: 20, popular: true },
+                  { quantity: 1000, unitPrice: (priceResult?.unitPrice || 0) * 0.65, discountPercent: 35, bestValue: true },
+                  { quantity: 2500, unitPrice: (priceResult?.unitPrice || 0) * 0.52, discountPercent: 48 },
                 ]).map((tier) => {
                   const isCurrent = quantity === tier.quantity;
                   const discountLabel = tier.discountPercent > 0 ? `Save ${tier.discountPercent}%` : 'Base';
@@ -632,7 +632,7 @@ export function ProductDetailContent({ slug, fallbackCategorySlug, fallbackCateg
                   onClick={() => setIsOpen(!isOpen)}
                   className="w-full bg-[var(--bg-card)] border border-[var(--border-strong)] rounded-md px-3 py-2 flex items-center justify-between focus:outline-hidden focus:border-[#0082CA] cursor-pointer text-sm font-semibold text-[var(--text-main)]"
                 >
-                  <span>Selected Quantity: {quantity.toLocaleString('en-IN')} units (₹{(priceResult?.finalUnitPrice || priceResult?.unitPrice || 2.0).toFixed(2)} / unit)</span>
+                  <span>Selected Quantity: {quantity.toLocaleString('en-IN')} units (₹{Number(priceResult?.finalUnitPrice || priceResult?.unitPrice || 0).toFixed(2)} / unit)</span>
                   <ChevronDown className={`w-4 h-4 text-[var(--text-muted)] transition-transform ${isOpen ? 'rotate-180' : ''}`} strokeWidth={2} />
                 </button>
                 
@@ -728,25 +728,28 @@ export function ProductDetailContent({ slug, fallbackCategorySlug, fallbackCateg
                 <div className="px-4 pb-4 pt-1 text-xs text-[var(--text-muted)] bg-[var(--bg-subtle)]">
                   <table className="w-full text-left border-collapse">
                     <tbody>
-                      <tr className="border-b border-[var(--border)]">
-                        <td className="py-2 font-semibold text-[var(--text-main)] w-1/3">Standard Size</td>
-                        <td className="py-2 text-[var(--text-muted)]">89 × 51 mm (3.5 × 2.0 inches)</td>
-                      </tr>
-                      <tr className="border-b border-[var(--border)]">
-                        <td className="py-2 font-semibold text-[var(--text-main)]">Paper Stock</td>
-                        <td className="py-2 text-[var(--text-muted)]">300 GSM / 350 GSM Premium Artboard</td>
-                      </tr>
+                      {/* Built from the product's own schema. It used to describe
+                          every product as an 89x51mm visiting card. */}
+                      {(schema?.attributes || [])
+                        .filter((attr) => (attr.options || []).length > 0)
+                        .slice(0, 5)
+                        .map((attr) => (
+                          <tr key={attr.key} className="border-b border-[var(--border)]">
+                            <td className="py-2 font-semibold text-[var(--text-main)] w-1/3">
+                              {attr.label || attr.key}
+                            </td>
+                            <td className="py-2 text-[var(--text-muted)]">
+                              {(attr.options || []).map((o) => o.label || o.value).join(' · ')}
+                            </td>
+                          </tr>
+                        ))}
                       <tr className="border-b border-[var(--border)]">
                         <td className="py-2 font-semibold text-[var(--text-main)]">Print Quality</td>
-                        <td className="py-2 text-[var(--text-muted)]">300+ DPI High Definition Offset / Digital</td>
-                      </tr>
-                      <tr className="border-b border-[var(--border)]">
-                        <td className="py-2 font-semibold text-[var(--text-main)]">Bleed / Safe Margin</td>
-                        <td className="py-2 text-[var(--text-muted)]">3 mm Bleed, 3 mm Safe Cutting Margin</td>
+                        <td className="py-2 text-[var(--text-muted)]">300+ DPI recommended</td>
                       </tr>
                       <tr>
-                        <td className="py-2 font-semibold text-[var(--text-main)]">Dispatch Turnaround</td>
-                        <td className="py-2 text-[var(--text-muted)]">Standard 24-48 hrs, Same-Day available</td>
+                        <td className="py-2 font-semibold text-[var(--text-main)]">Bleed / Safe Margin</td>
+                        <td className="py-2 text-[var(--text-muted)]">3 mm bleed, 3 mm safe margin</td>
                       </tr>
                     </tbody>
                   </table>
@@ -862,7 +865,7 @@ export function ProductDetailContent({ slug, fallbackCategorySlug, fallbackCateg
                 offers: {
                   '@type': 'Offer',
                   priceCurrency: 'INR',
-                  price: (priceResult?.totalPrice || product.basePrice || 200).toFixed(2),
+                  price: Number(priceResult?.totalPrice || product.basePrice || 0).toFixed(2),
                   availability: 'https://schema.org/InStock',
                   seller: {
                     '@type': 'Organization',
@@ -895,7 +898,7 @@ export function ProductDetailContent({ slug, fallbackCategorySlug, fallbackCateg
               <span className="h-5 w-16 bg-[var(--border)] rounded animate-pulse inline-block" />
             ) : (
               <>
-                <span>₹{(priceResult?.totalPrice || product?.basePrice || 200).toFixed(2)}</span>
+                <span>{priceResult?.totalPrice != null || product?.basePrice ? `₹${Number(priceResult?.totalPrice || product.basePrice).toFixed(2)}` : 'Price on request'}</span>
                 <span className="text-[10px] text-[var(--text-faint)] font-normal">incl. GST</span>
               </>
             )}
