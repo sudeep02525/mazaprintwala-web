@@ -71,7 +71,11 @@ export function ProductDetailContent({ slug, fallbackCategorySlug, fallbackCateg
       if (!pincode || !/^[1-9][0-9]{5}$/.test(pincode)) return [];
       try {
         const res = await axiosInstance.get(`/checkout/delivery-methods?pinCode=${pincode}`);
-        return res?.data?.data?.deliveryMethods || [];
+        // axiosInstance already unwraps the response to the body, so the array
+        // lives at res.data.deliveryMethods. Reading res.data.data.deliveryMethods
+        // returned undefined for every PIN, which is why the widget said
+        // "Delivery estimate not available" even when the API had the rules.
+        return res?.data?.deliveryMethods || res?.deliveryMethods || [];
       } catch (err) {
         return [];
       }
