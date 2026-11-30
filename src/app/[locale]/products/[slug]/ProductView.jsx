@@ -23,6 +23,7 @@ export function ProductDetailContent({ slug, fallbackCategorySlug, fallbackCateg
   const { setProductContext, designReadyState, quantity, updateQuantity, priceResult, configuration, updateConfiguration, setServerPriceResult } = useConfiguratorStore();
   const [isCalculating, setIsCalculating] = useState(false);
   const tCategory = useTranslations('categories');
+  const t = useTranslations('product');
   const locale = useLocale();
 
   const [isOpen, setIsOpen] = useState(false);
@@ -366,8 +367,8 @@ export function ProductDetailContent({ slug, fallbackCategorySlug, fallbackCateg
               <li>Need help in designing? You can avail our <span className="underline cursor-pointer">Design Services</span></li>
               <li>Express delivery is same-day for Mumbai PIN codes and 1-5 days for the rest of India, depending on distance from our Kurla hub.</li>
               <li><span className="font-bold">Note: Do not upload designs containing signatures or content from Government entities, banks or financial institutions.</span></li>
-              <li className="italic">Cash on Delivery available only for Standard delivery speed</li>
-              <li>Price below is MRP (inclusive of all taxes)</li>
+              <li className="italic">{t('codNote')}</li>
+              <li>{t('priceBelowMrp')}</li>
             </ul>
             
             <button 
@@ -378,7 +379,7 @@ export function ProductDetailContent({ slug, fallbackCategorySlug, fallbackCateg
               }}
               className="text-[15px] underline text-[var(--text-main)] hover:text-[#0082CA] transition-colors cursor-pointer"
             >
-              See Details
+              {t('seeDetails')}
             </button>
           </div>
 
@@ -407,9 +408,9 @@ export function ProductDetailContent({ slug, fallbackCategorySlug, fallbackCateg
                 <MapPin className="w-3.5 h-3.5 text-[#0082CA]" />
                 <span>
                   {pincode ? (
-                    <>Delivery to <strong className="text-[var(--text-main)] font-bold">{pincode}</strong></>
+                    <>{t('deliveryTo')} <strong className="text-[var(--text-main)] font-bold">{pincode}</strong></>
                   ) : (
-                    <>Check delivery at your PIN code</>
+                    <>{t('checkDelivery')}</>
                   )}
                 </span>
               </div>
@@ -440,7 +441,7 @@ export function ProductDetailContent({ slug, fallbackCategorySlug, fallbackCateg
                   onClick={() => setIsEditingPincode(true)}
                   className="text-xs font-semibold text-[#0082CA] hover:underline cursor-pointer"
                 >
-                  {pincode ? 'Change PIN' : 'Enter PIN'}
+                  {pincode ? t('changePin') : t('enterPin')}
                 </button>
               )}
             </div>
@@ -448,7 +449,7 @@ export function ProductDetailContent({ slug, fallbackCategorySlug, fallbackCateg
               <Truck className="w-4 h-4 text-[#0082CA]" />
               {getDeliveryDateText(activeDeliveryMethod) ? (
                 <span>
-                  Deliver by{' '}
+                  {t('deliverBy')}{' '}
                   <strong className="text-[var(--text-main)]">{getDeliveryDateText(activeDeliveryMethod)}</strong>{' '}
                   <span className={`text-[11px] ml-1 px-2 py-0.5 rounded-full font-bold ${isFreeDelivery ? 'text-emerald-700 bg-emerald-100 dark:bg-emerald-950/40 dark:text-emerald-300' : 'text-[var(--text-main)] bg-[var(--hover)]'}`}>
                     {deliveryChargeText}
@@ -457,8 +458,8 @@ export function ProductDetailContent({ slug, fallbackCategorySlug, fallbackCateg
               ) : (
                 <span className="font-semibold text-[var(--text-muted)]">
                   {deliveryLoading
-                    ? 'Checking delivery for this PIN...'
-                    : 'We deliver all over India - pick a delivery speed below'}
+                    ? t('checkingDelivery')
+                    : t('pickSpeed')}
                 </span>
               )}
             </div>
@@ -469,7 +470,7 @@ export function ProductDetailContent({ slug, fallbackCategorySlug, fallbackCateg
             
             {/* Delivery Speed */}
             <div className="space-y-1">
-              <label className="text-[15px] font-bold text-[var(--text-main)] block">Delivery Speed</label>
+              <label className="text-[15px] font-bold text-[var(--text-main)] block">{t('deliverySpeed')}</label>
               {deliveryMethods.length === 0 ? (
                 <div className="rounded-md border border-dashed border-[var(--border)] bg-[var(--bg-subtle)] px-4 py-3">
                   <p className="text-[13px] font-bold text-[var(--text-main)]">
@@ -563,7 +564,7 @@ export function ProductDetailContent({ slug, fallbackCategorySlug, fallbackCateg
             <div className="space-y-2">
               <div className="flex items-center justify-between">
                 <label className="text-[15px] font-bold text-[var(--text-main)] block">Quantity &amp; Volume Pricing</label>
-                <span className="text-xs font-semibold text-[#0082CA]">Bulk discounts applied</span>
+                <span className="text-xs font-semibold text-[#0082CA]">{t('bulkApplied')}</span>
               </div>
 
               {/* Volume Discount Table */}

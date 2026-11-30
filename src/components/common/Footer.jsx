@@ -95,7 +95,7 @@ export default function Footer() {
       : locale === 'mr'
       ? (contactCms?.physicalAddress_mr || (rawAddressMr.length > 5 ? rawAddressMr : null))
       : null
-  ) || contactCms?.physicalAddress || (rawAddress.length > 5 ? rawAddress : 'Commercial Printing Hub, Mumbai, India 400001');
+  ) || contactCms?.physicalAddress || (rawAddress.length > 5 ? rawAddress : null) || settingsData?.dispatchAddress || null;
 
   const [openSection, setOpenSection] = useState(null);
 
@@ -107,34 +107,9 @@ export default function Footer() {
     <footer className="bg-[var(--bg-card)] text-[var(--text-main)] pt-12 pb-8 select-none font-sans mt-auto">
       <div className="w-full max-w-[1550px] mx-auto px-4 md:px-8">
         
-        {/* Pre-Footer Newsletter Section */}
-        <div className="bg-[var(--bg-card)] rounded-2xl p-8 mb-8 flex flex-col md:flex-row items-center justify-between gap-8 border border-[var(--border)] relative overflow-hidden">
-          <div className="absolute top-0 right-0 w-64 h-64 bg-blue-500/5 rounded-full blur-[80px] pointer-events-none" />
-          
-          <div className="text-center md:text-left max-w-lg relative z-10">
-            <h3 className="text-2xl font-bold text-[var(--text-main)] tracking-tight">{t('footer.subscribeTitle')}</h3>
-            <p className="text-sm text-[var(--text-muted)] mt-2">{t('footer.subscribeDesc')}</p>
-          </div>
-          <form className="w-full md:w-auto flex-1 max-w-md flex items-center gap-2 relative z-10" onSubmit={(e) => e.preventDefault()}>
-            <div className="relative flex-1">
-              <Mail className="absolute left-3.5 top-1/2 -translate-y-1/2 w-4 h-4 text-[var(--text-faint)]" />
-              <input 
-                type="email" 
-                placeholder={t('footer.enterEmail')} 
-                className="w-full pl-10 pr-4 py-3 bg-[var(--bg-subtle)] border border-[var(--border)] rounded-lg text-sm text-[var(--text-main)] focus:outline-none focus:border-[#0082CA] focus:ring-1 focus:ring-[#0082CA] transition-all"
-                required
-              />
-            </div>
-            <motion.button 
-              whileTap={{ scale: 0.95 }}
-              className="bg-[#0082CA] hover:bg-[#0068A2] text-white px-6 py-3 rounded-lg font-bold text-sm transition-colors whitespace-nowrap shadow-sm"
-            >
-              {t('footer.subscribeBtn')}
-            </motion.button>
-          </form>
-        </div>
-
-
+        {/* Newsletter removed: there is no subscribe endpoint in the API, so the
+            button did nothing while looking functional. Bring this block back when
+            POST /newsletter/subscribe exists. */}
 
         {/* Main Footer Directory (Large 6-Column Layout) */}
         <div className="grid grid-cols-1 md:grid-cols-3 lg:grid-cols-6 gap-0 md:gap-8 pb-12 border-b border-[var(--border)] text-left">
@@ -320,7 +295,7 @@ export default function Footer() {
           
           <div className="text-xs text-[var(--text-muted)] font-medium text-center md:text-left">
             <p>© {new Date().getFullYear()} Maza Printwala. {locale === 'hi' ? 'सर्वाधिकार सुरक्षित।' : locale === 'mr' ? 'सर्व हक्क राखीव.' : 'All rights reserved.'}</p>
-            <p className="mt-1 text-[var(--text-faint)]">{storeAddress}</p>
+            {storeAddress && <p className="mt-1 text-[var(--text-faint)]">{storeAddress}</p>}
           </div>
 
           {/* Payment Icons */}

@@ -38,7 +38,7 @@ export default function SupportPage() {
       : locale === 'mr'
       ? (contactCms?.physicalAddress_mr || (rawAddressMr.length > 5 ? rawAddressMr : null))
       : null
-  ) || contactCms?.physicalAddress || (rawAddress.length > 5 ? rawAddress : 'Commercial Printing Hub, Mumbai, India 400001');
+  ) || contactCms?.physicalAddress || (rawAddress.length > 5 ? rawAddress : null) || settings?.dispatchAddress || null;
   const gstin = contactCms?.gstin;
 
   useEffect(() => {
@@ -249,10 +249,12 @@ export default function SupportPage() {
                   <Clock className="w-3.5 h-3.5 text-[#0082CA] mt-0.5 shrink-0" />
                   <span>Hours: <strong className="text-[var(--text-main)]">{businessHours}</strong></span>
                 </div>
-                <div className="flex items-start gap-2">
-                  <MapPin className="w-3.5 h-3.5 text-[#0082CA] mt-0.5 shrink-0" />
-                  <span>Facility: <strong className="text-[var(--text-main)]">{physicalAddress}</strong></span>
-                </div>
+                {physicalAddress && (
+                  <div className="flex items-start gap-2">
+                    <MapPin className="w-3.5 h-3.5 text-[#0082CA] mt-0.5 shrink-0" />
+                    <span>Facility: <strong className="text-[var(--text-main)]">{physicalAddress}</strong></span>
+                  </div>
+                )}
                 {gstin && (
                   <div className="text-[11px] text-[var(--text-muted)] pt-1">
                     GSTIN: <span className="font-semibold text-[var(--text-main)]">{gstin}</span>

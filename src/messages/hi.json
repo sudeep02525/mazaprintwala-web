@@ -212,7 +212,6 @@
     "photo-albums": "फोटो एल्बम",
     "cards": "कार्ड्स",
     "marketing": "मार्केटिंग",
-    "stationery": "स्टेशनरी",
     "bags": "बैग",
     "boxes": "बॉक्स",
     "accessories": "एक्सेसरीज",
@@ -276,7 +275,23 @@
     "customize": "अभी कस्टमाइज़ करें"
   },
   "product": {
-    "fastDispatch": "तेज़ प्रेषण उपलब्ध"
+    "deliveryTo": "डिलीवरी",
+    "checkDelivery": "अपने पिन कोड पर डिलीवरी जांचें",
+    "changePin": "पिन बदलें",
+    "enterPin": "पिन डालें",
+    "deliverySpeed": "डिलीवरी स्पीड",
+    "deliverBy": "डिलीवरी तक",
+    "seeDetails": "विवरण देखें",
+    "quantityPricing": "मात्रा और थोक मूल्य",
+    "selectedQuantity": "चुनी गई मात्रा",
+    "units": "यूनिट",
+    "perUnit": "प्रति यूनिट",
+    "priceBelowMrp": "नीचे दिया मूल्य MRP है (सभी करों सहित)",
+    "codNote": "कैश ऑन डिलीवरी केवल स्टैंडर्ड डिलीवरी स्पीड के लिए उपलब्ध है",
+    "checkingDelivery": "इस पिन के लिए डिलीवरी जांची जा रही है...",
+    "pickSpeed": "हम पूरे भारत में डिलीवर करते हैं - नीचे डिलीवरी स्पीड चुनें",
+    "standardDelivery": "स्टैंडर्ड डिलीवरी",
+    "bulkApplied": "थोक छूट लागू"
   },
   "metadata": {
     "title": "भारत में ऑनलाइन प्रिंटिंग सर्विस | कस्टम टी-शर्ट, विजिटिंग कार्ड और गिफ्ट्स | Maza Printwala",
