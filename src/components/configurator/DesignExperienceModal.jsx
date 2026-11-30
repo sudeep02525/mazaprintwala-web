@@ -2,15 +2,13 @@
 
 import { useState } from 'react';
 import { useRouter } from 'next/navigation';
-import { X, UploadCloud, LayoutTemplate, ArrowRight, ShieldCheck, Paintbrush } from 'lucide-react';
+import { X, UploadCloud, LayoutTemplate, ArrowRight, ShieldCheck, Paintbrush, MessageCircle } from 'lucide-react';
 import ArtworkUploader from './ArtworkUploader.jsx';
 import Modal from '../ui/Modal.jsx';
-import { useConfiguratorStore } from '@/store/configuratorStore.js';
 import DesignContextBar from './DesignContextBar.jsx';
 
 export default function DesignExperienceModal({ isOpen, onClose, product }) {
   const router = useRouter();
-  const { setDesignReady } = useConfiguratorStore();
   const [selectedExp, setSelectedExp] = useState(null); // 'UPLOAD' | 'TEMPLATE' | 'CUSTOM'
 
   if (!isOpen) return null;
@@ -88,7 +86,13 @@ export default function DesignExperienceModal({ isOpen, onClose, product }) {
               {/* Option C: Hire a Designer */}
               <button
                 onClick={() => {
-                  setDesignReady('CUSTOM', { serviceFee: 499, status: 'pending_brief' });
+                  // A design request is not a cart line - the cart accepts UPLOAD or
+                  // TEMPLATE only. Hand it to a human instead of dead-ending.
+                  const message = encodeURIComponent(
+                    `Hi, I need help designing ${product?.name || 'a product'}. Please share the design service details.`
+                  );
+                  const number = (process.env.NEXT_PUBLIC_WHATSAPP_NUMBER || '917700054984').replace(/[^0-9]/g, '');
+                  window.open(`https://wa.me/${number}?text=${message}`, '_blank', 'noopener');
                   onClose();
                 }}
                 className="p-5 rounded-xl border border-[var(--border)] hover:border-emerald-600 bg-[var(--bg-card)] hover:bg-emerald-50/30 text-left transition-all group flex flex-col justify-between space-y-4 shadow-sm hover:shadow-md cursor-pointer relative overflow-hidden"
@@ -96,7 +100,7 @@ export default function DesignExperienceModal({ isOpen, onClose, product }) {
                 <div className="absolute -right-6 -top-6 w-24 h-24 bg-emerald-50 rounded-full opacity-50 group-hover:scale-150 transition-transform duration-500 pointer-events-none"></div>
                 <div className="space-y-3 relative z-10">
                   <div className="w-12 h-12 rounded-lg bg-emerald-500/10 text-emerald-400 border border-emerald-500/20 flex items-center justify-center group-hover:scale-105 transition-transform border border-emerald-100">
-                    <Paintbrush className="w-6 h-6" />
+                    <MessageCircle className="w-6 h-6" />
                   </div>
                   <h3 className="text-base font-black text-[var(--text-main)]">Need a Custom Design?</h3>
                   <div className="text-xs text-[var(--text-muted)] space-y-1">
@@ -108,10 +112,10 @@ export default function DesignExperienceModal({ isOpen, onClose, product }) {
                 </div>
                 <div className="pt-2 flex items-center justify-between text-xs font-bold text-emerald-700 group-hover:translate-x-1 transition-transform relative z-10">
                   <span className="flex items-center">
-                    Request Design
+                    Chat on WhatsApp
                     <ArrowRight className="w-4 h-4 ml-1" />
                   </span>
-                  <span className="text-[10px] bg-emerald-100 px-2 py-0.5 rounded-full text-emerald-800">From ₹199</span>
+                  <span className="text-[10px] bg-emerald-100 px-2 py-0.5 rounded-full text-emerald-800">Price on request</span>
                 </div>
               </button>
             </div>
