@@ -28,14 +28,17 @@ export function ProductDetailContent({ slug, fallbackCategorySlug, fallbackCateg
   const [isOpen, setIsOpen] = useState(false);
   const dropdownRef = useRef(null);
   const [deliverySpeed, setDeliverySpeed] = useState('standard');
-  // The shop is in Kurla (400043) and ships all over India. Default the widget to the
-  // store's own PIN, then replace it with whatever the visitor checked last.
-  const STORE_PINCODE = '400043';
+  // The shop ships all over India from its Kurla West hub (PIN 400070, editable in
+  // Admin -> Settings). The widget itself starts empty and remembers the PIN the
+  // visitor checks.
   const PINCODE_STORAGE_KEY = 'maaza_pincode';
 
-  const [pincode, setPincode] = useState(STORE_PINCODE);
+  // No default city. Showing Mumbai's PIN to a visitor in Delhi is worse than
+  // showing nothing, so the widget stays empty until the visitor checks a PIN.
+  // Their choice is then remembered for the rest of the session and next visit.
+  const [pincode, setPincode] = useState('');
   const [isEditingPincode, setIsEditingPincode] = useState(false);
-  const [pincodeInput, setPincodeInput] = useState(STORE_PINCODE);
+  const [pincodeInput, setPincodeInput] = useState('');
 
   // Restore the last checked PIN after mount (not during render, to avoid a hydration mismatch)
   useEffect(() => {
@@ -405,7 +408,13 @@ export function ProductDetailContent({ slug, fallbackCategorySlug, fallbackCateg
             <div className="flex items-center justify-between text-xs">
               <div className="flex items-center gap-1.5 text-[var(--text-main)]">
                 <MapPin className="w-3.5 h-3.5 text-[#0082CA]" />
-                <span>Delivery to <strong className="text-[var(--text-main)] font-bold">{pincode}</strong></span>
+                <span>
+                  {pincode ? (
+                    <>Delivery to <strong className="text-[var(--text-main)] font-bold">{pincode}</strong></>
+                  ) : (
+                    <>Check delivery at your PIN code</>
+                  )}
+                </span>
               </div>
               {isEditingPincode ? (
                 <div className="flex items-center gap-1.5">
@@ -434,7 +443,7 @@ export function ProductDetailContent({ slug, fallbackCategorySlug, fallbackCateg
                   onClick={() => setIsEditingPincode(true)}
                   className="text-xs font-semibold text-[#0082CA] hover:underline cursor-pointer"
                 >
-                  Change PIN
+                  {pincode ? 'Change PIN' : 'Enter PIN'}
                 </button>
               )}
             </div>
@@ -467,14 +476,18 @@ export function ProductDetailContent({ slug, fallbackCategorySlug, fallbackCateg
               {deliveryMethods.length === 0 ? (
                 <div className="rounded-md border border-dashed border-[var(--border)] bg-[var(--bg-subtle)] px-4 py-3">
                   <p className="text-[13px] font-bold text-[var(--text-main)]">
-                    {deliveryLoading
-                      ? 'Checking delivery for this PIN code...'
-                      : 'Delivery estimate not available for this PIN code'}
+                    {!pincode
+                      ? 'Enter your PIN code to see delivery options'
+                      : deliveryLoading
+                        ? 'Checking delivery for this PIN code...'
+                        : 'Delivery estimate not available for this PIN code'}
                   </p>
                   <p className="text-[11px] font-semibold text-[var(--text-muted)] mt-0.5">
-                    {deliveryLoading
-                      ? 'Please wait a moment.'
-                      : 'Try another PIN code, or contact support and we will confirm the timeline.'}
+                    {!pincode
+                      ? 'We deliver all over India - standard, express, and same-day inside Mumbai.'
+                      : deliveryLoading
+                        ? 'Please wait a moment.'
+                        : 'Try another PIN code, or contact support and we will confirm the timeline.'}
                   </p>
                 </div>
               ) : (
