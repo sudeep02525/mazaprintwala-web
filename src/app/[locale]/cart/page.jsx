@@ -477,7 +477,10 @@ export default function CartPage() {
 
               {/* Checkout CTA Button */}
               <div className="space-y-2 pt-2">
-                <Link href="/checkout" className="block w-full">
+                <Link
+                  href={appliedCoupon?.coupon?.code ? `/checkout?coupon=${encodeURIComponent(appliedCoupon.coupon.code)}` : '/checkout'}
+                  className="block w-full"
+                >
                   <Button variant="primary" size="lg" className="w-full bg-emerald-600 hover:bg-emerald-700 focus:ring-emerald-600 shadow-md py-4">
                     <CheckCircle2 className="w-4 h-4 mr-2" />
                     <span>Proceed to Checkout</span>

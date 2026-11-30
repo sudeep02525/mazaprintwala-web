@@ -63,6 +63,21 @@ export const useCheckoutStore = create((set, get) => ({
     }
   },
 
+  applyCoupon: async (code) => {
+    const draftId = get().draft?._id;
+    if (!draftId) return { success: false, error: 'No checkout draft' };
+    set({ isLoading: true, error: null });
+    try {
+      const response = await axiosInstance.post('/checkout/coupon', { draftId, code: code || null });
+      set({ draft: response.data?.draft || get().draft, isLoading: false });
+      return { success: true, discountAmount: response.data?.discountAmount || 0 };
+    } catch (err) {
+      const msg = err.response?.data?.message || err.message || 'Could not apply that coupon';
+      set({ isLoading: false, error: msg });
+      return { success: false, error: msg };
+    }
+  },
+
   updateContact: async (payload) => {
     set({ isLoading: true, error: null });
     try {

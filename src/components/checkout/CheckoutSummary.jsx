@@ -33,7 +33,8 @@ export default function CheckoutSummary({ draft, isLoading, onPreparePayment, cu
   const items = draft.itemsSnapshot || [];
   const subtotal = draft.authoritativeSubtotal || 0;
   const deliveryCharge = draft.deliveryCharge || 0;
-  const total = draft.finalTotalAmount || subtotal + deliveryCharge;
+  const discount = draft.discountAmount || 0;
+  const total = draft.finalTotalAmount ?? subtotal + deliveryCharge - discount;
   const isReady = draft.status === 'READY_FOR_PAYMENT';
 
   const handleOnlinePayment = async () => {
@@ -184,6 +185,13 @@ export default function CheckoutSummary({ draft, isLoading, onPreparePayment, cu
             )}
           </span>
         </div>
+
+        {discount > 0 && (
+          <div className="flex justify-between text-emerald-600">
+            <span>Coupon ({draft.couponCode})</span>
+            <span className="font-black shrink-0">-₹{discount.toLocaleString('en-IN')}</span>
+          </div>
+        )}
 
         <div className="flex justify-between items-center p-3 rounded-lg bg-[var(--bg-subtle)] border border-[var(--border)] text-[var(--text-main)] text-xs">
           <div>

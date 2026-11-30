@@ -183,6 +183,11 @@ export default function OrderDetailPage() {
             <h2 className="text-sm font-bold uppercase tracking-wider text-[var(--text-main)] px-6 pt-6 pb-3">
               Items
             </h2>
+            {order.discountAmount > 0 && (
+              <p className="px-6 pb-3 -mt-2 text-xs font-semibold text-emerald-600">
+                Coupon {order.couponCode} applied - you saved {money(order.discountAmount)}
+              </p>
+            )}
             <div className="divide-y divide-[var(--border)]">
               {(order.items || []).map((item, index) => (
                 <div key={index} className="flex items-center gap-4 px-6 py-4">

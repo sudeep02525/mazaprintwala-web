@@ -1,36 +1,77 @@
 'use client';
-import React, { useState } from 'react';
+import React, { useEffect, useState } from 'react';
 import axiosInstance from '@/services/axiosInstance.js';
 import { Package, Truck, Calendar, CreditCard, ChevronRight } from 'lucide-react';
 import { Link } from '@/i18n/routing.js';
+import { useSearchParams } from 'next/navigation';
 
 export default function TrackOrderPage() {
+  const searchParams = useSearchParams();
   const [orderNumber, setOrderNumber] = useState('');
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState('');
   const [order, setOrder] = useState(null);
 
-  const handleTrack = async (e) => {
-    e.preventDefault();
-    if (!orderNumber.trim()) return;
-    
+  const loadOrder = async (number) => {
     setLoading(true);
     setError('');
     setOrder(null);
-    
     try {
-      // The API endpoint handles finding order without requiring login
-      const res = await axiosInstance.get(`/orders/track/${orderNumber.trim()}`);
+      const res = await axiosInstance.get(`/orders/track/${encodeURIComponent(number)}`);
       if (res.data?.order) {
         setOrder(res.data.order);
       } else {
         setError('Order not found. Please check your order number.');
       }
     } catch (err) {
-      setError(err.response?.data?.message || 'Could not find that order. Please check the number and try again.');
+      if (err?.response?.status === 403) {
+        setError(
+          'This order belongs to a guest checkout. Open the tracking link from your confirmation email, or sign in with the account that placed it.'
+        );
+      } else {
+        setError(err.response?.data?.message || 'Could not find that order. Please check the number and try again.');
+      }
     } finally {
       setLoading(false);
     }
+  };
+
+  // The confirmation email carries ?token=...; exchange it for a tracking session
+  // and then load the order. Without this a guest could never track anything.
+  useEffect(() => {
+    const token = searchParams.get('token');
+    if (!token) return;
+
+    let cancelled = false;
+    const run = async () => {
+      setLoading(true);
+      setError('');
+      try {
+        const res = await axiosInstance.post('/orders/exchange-tracking-token', { token });
+        const number = res.data?.orderNumber;
+        if (!number) throw new Error('Invalid tracking link.');
+        if (cancelled) return;
+        setOrderNumber(number);
+        await loadOrder(number);
+      } catch (err) {
+        if (cancelled) return;
+        setError(
+          err?.response?.status === 404 || err?.response?.status === 403
+            ? 'This tracking link is invalid, expired or has already been used. Please contact support.'
+            : 'Could not verify this tracking link. Please try again.'
+        );
+        setLoading(false);
+      }
+    };
+    run();
+    return () => { cancelled = true; };
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [searchParams]);
+
+  const handleTrack = async (e) => {
+    e.preventDefault();
+    if (!orderNumber.trim()) return;
+    await loadOrder(orderNumber.trim());
   };
 
   // The API sends upper-case enum values (ORDER_RECEIVED, DISPATCHED, ...).

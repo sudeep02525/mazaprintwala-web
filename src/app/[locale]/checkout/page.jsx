@@ -1,8 +1,9 @@
 'use client';
 
-import React, { useEffect } from 'react';
+import React, { useEffect, useRef } from 'react';
 import { Link } from '@/i18n/routing.js';
 import { ShieldCheck, ShoppingBag, ArrowLeft, RefreshCw, AlertCircle } from 'lucide-react';
+import { useSearchParams } from 'next/navigation';
 import { useCheckoutStore } from '@/store/checkoutStore.js';
 import CheckoutProgress from '@/components/checkout/CheckoutProgress.jsx';
 import ContactSection from '@/components/checkout/ContactSection.jsx';
@@ -25,6 +26,7 @@ export default function CheckoutPage() {
     setStep,
     resetError,
     initCheckout,
+    applyCoupon,
     fetchDeliveryMethods,
     updateContact,
     updateAddress,
@@ -33,9 +35,22 @@ export default function CheckoutPage() {
     preparePayment,
   } = useCheckoutStore();
 
+  const searchParams = useSearchParams();
+  const couponFromCart = searchParams.get('coupon');
+  const couponApplied = useRef(false);
+
   useEffect(() => {
     initCheckout();
   }, [initCheckout]);
+
+  // The cart hands the applied code over as ?coupon=CODE. Apply it once the draft
+  // exists, so the server recomputes the discount from its own subtotal.
+  useEffect(() => {
+    if (!couponFromCart || !draft?._id || couponApplied.current) return;
+    couponApplied.current = true;
+    if (draft.couponCode === couponFromCart.toUpperCase()) return;
+    applyCoupon(couponFromCart);
+  }, [couponFromCart, draft?._id, draft?.couponCode, applyCoupon]);
 
   return (
     <div className="min-h-screen bg-[var(--bg-subtle)] py-10 px-4 sm:px-6 lg:px-8 select-none">
