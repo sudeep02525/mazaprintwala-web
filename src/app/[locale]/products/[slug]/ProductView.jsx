@@ -83,10 +83,18 @@ export function ProductDetailContent({ slug, fallbackCategorySlug, fallbackCateg
   const deliveryMethods = deliveryData || [];
   const standardMethod = deliveryMethods.find(m => m.deliveryMethod === 'STANDARD');
   const expressMethod = deliveryMethods.find(m => m.deliveryMethod === 'EXPRESS');
-  const sameDayMethod = deliveryMethods.find(m => m.deliveryMethod === 'SAME_DAY');
-  const expeditedMethod = sameDayMethod || expressMethod;
+  const expeditedMethod = expressMethod;
 
-  const activeDeliveryMethod = deliverySpeed === 'sameday' || deliverySpeed === 'express'
+  // Express is one service whose speed depends on distance from the hub:
+  // same day inside Mumbai, 1-2 days nearby, 3-5 days for the rest of India.
+  // The label comes from the rule the API picked for this PIN, never hardcoded.
+  const expressLabel = (method) => {
+    if (!method) return 'Express';
+    if ((method.estimatedDaysMax ?? 99) <= 1) return 'Express (Same Day)';
+    return `Express (${method.estimatedDaysMin}-${method.estimatedDaysMax} Days)`;
+  };
+
+  const activeDeliveryMethod = deliverySpeed === 'express'
     ? (expeditedMethod || standardMethod)
     : standardMethod;
 
@@ -110,10 +118,8 @@ export function ProductDetailContent({ slug, fallbackCategorySlug, fallbackCateg
       // Never invent a date. Without a matching rule we do not know the timeline.
       return null;
     }
-    if (method.deliveryMethod === 'SAME_DAY') {
-      return 'Tomorrow';
-    }
-    const days = method.estimatedDaysMin || 3;
+    const days = Number(method.estimatedDaysMin ?? 3);
+    if (days <= 0) return 'Today';
     return getEstimatedDate(days);
   };
 
@@ -367,7 +373,7 @@ export function ProductDetailContent({ slug, fallbackCategorySlug, fallbackCateg
               <li>4000+ design options available</li>
               <li>Standard glossy or matte paper included</li>
               <li>Need help in designing? You can avail our <span className="underline cursor-pointer">Design Services</span></li>
-              <li>Same Day Delivery available on select pin codes in <span className="underline cursor-pointer">Mumbai</span>, <span className="underline cursor-pointer">Bengaluru</span> &amp; <span className="underline cursor-pointer">Kolkata</span>. Order before 12 noon for same day delivery. Orders placed after 12 noon will be delivered the next working day.</li>
+              <li>Express delivery is same-day for Mumbai PIN codes and 1-5 days for the rest of India, depending on distance from our Kurla hub.</li>
               <li><span className="font-bold">Note: Do not upload designs containing signatures or content from Government entities, banks or financial institutions.</span></li>
               <li className="italic">Cash on Delivery available only for Standard delivery speed</li>
               <li>Price below is MRP (inclusive of all taxes)</li>
@@ -522,23 +528,16 @@ export function ProductDetailContent({ slug, fallbackCategorySlug, fallbackCateg
                     type="button"
                     disabled={!expeditedMethod}
                     onClick={() => {
-                      const speedVal = sameDayMethod ? 'sameday' : 'express';
-                      setDeliverySpeed(speedVal);
-                      updateConfiguration('deliverySpeed', speedVal);
+                      setDeliverySpeed('express');
+                      updateConfiguration('deliverySpeed', 'express');
                     }}
                     className={`flex-1 py-3 px-4 border rounded-md text-[13px] font-bold transition-colors cursor-pointer text-left sm:text-center disabled:opacity-50 disabled:cursor-not-allowed ${
-                      deliverySpeed === 'sameday' || deliverySpeed === 'express'
+                      deliverySpeed === 'express'
                         ? 'bg-[#0082CA]/15 border-[#0082CA] text-[var(--text-main)]'
                         : 'bg-[var(--bg-card)] border-[var(--border)] text-[var(--text-main)] hover:bg-[var(--bg-subtle)]'
                     }`}
                   >
-                    <div>
-                      {sameDayMethod
-                        ? 'Same Day (1 Day)'
-                        : expressMethod
-                          ? `Express (${expressMethod.estimatedDaysMin}-${expressMethod.estimatedDaysMax} Days)`
-                          : 'Express / Same Day'}
-                    </div>
+                    <div>{expressLabel(expressMethod)}</div>
                     <div className="text-[11px] font-semibold text-[var(--text-muted)] mt-0.5">
                       {expeditedMethod
                         ? (orderTotal >= (expeditedMethod.freeDeliveryThreshold || Infinity)
