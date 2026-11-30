@@ -203,7 +203,7 @@ export default function CartPage() {
 
               {items.map((item, idx) => {
                 const prodName = item.product?.name || item.productNameSnapshot || 'Custom Print Product';
-                const prodImg = item.productImageSnapshot || 'https://images.unsplash.com/photo-1594980596870-8aa52a78d8cd?auto=format&fit=crop&w=300&q=80';
+                const prodImg = item.productImageSnapshot || '/placeholder-product.svg';
                 const configMap = item.configurationSnapshot || {};
                 const dims = item.dimensions;
                 const isItemUpdating = updatingId === item._id;

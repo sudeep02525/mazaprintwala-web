@@ -54,7 +54,7 @@ export default function DesignTemplates() {
               {/* Image Container with Editor Overlay */}
               <div className="relative aspect-[4/3] bg-[var(--hover)] overflow-hidden flex items-center justify-center p-2">
                 <img 
-                  src={getImageUrl(temp.thumbnail || temp.previewFront) || 'https://images.unsplash.com/photo-1574751508226-f40445d31599?auto=format&fit=crop&w=600&q=80'} 
+                  src={getImageUrl(temp.thumbnail || temp.previewFront) || '/placeholder-product.svg'} 
                   alt={temp.name} 
                   className="w-full h-full object-cover rounded-md group-hover:scale-105 transition-transform duration-500" 
                 />

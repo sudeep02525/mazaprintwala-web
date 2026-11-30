@@ -53,19 +53,19 @@ export default async function ShippingPolicyPage({ params }) {
                 <h2 className="text-xl font-bold text-[var(--text-main)]">1. Nationwide Courier Coverage</h2>
               </div>
               <p className="text-sm text-[var(--text-muted)] leading-relaxed">
-                Maza Printwala delivers to over 25,000+ pin codes across India in partnership with accredited express carriers including Blue Dart, Delhivery, DTDC, and India Post Speed Post.
+                Maza Printwala ships to every serviceable PIN code in India through our courier partners. Enter your PIN code on any product page to see the delivery options and the exact date before you order.
               </p>
               <div className="grid grid-cols-1 md:grid-cols-2 gap-4 pt-2">
                 <div className="p-4 rounded-xl border border-[var(--border)] bg-[var(--bg-subtle)]">
-                  <h3 className="font-bold text-sm text-[var(--text-main)] mb-1">Standard Delivery (3-5 Days)</h3>
+                  <h3 className="font-bold text-sm text-[var(--text-main)] mb-1">Standard Delivery (5-7 business days)</h3>
                   <p className="text-xs text-[var(--text-muted)] leading-relaxed">
-                    Most standard commercial printing orders dispatch within 2-3 business days of artwork sign-off, reaching major metro and tier-1 cities within 24-48 hours after dispatch.
+                    Printing begins after artwork approval. Standard delivery takes 5-7 business days from that point, and the estimate shown on the product page is the one that applies to your PIN code.
                   </p>
                 </div>
                 <div className="p-4 rounded-xl border border-[var(--border)] bg-[var(--bg-subtle)]">
-                  <h3 className="font-bold text-sm text-[var(--text-main)] mb-1">Express & Same-Day Dispatch</h3>
+                  <h3 className="font-bold text-sm text-[var(--text-main)] mb-1">Express (same day in Mumbai, 1-5 days elsewhere)</h3>
                   <p className="text-xs text-[var(--text-muted)] leading-relaxed">
-                    Same-day and next-day production turnaround is available on select digital printing items (e.g. standard visiting cards, flyers, and ID cards) placed before 1:00 PM IST.
+                    Express delivery is same-day for Mumbai PIN codes and takes 1-5 days for the rest of India, depending on distance from our Kurla hub. The exact date is shown on the product page for your PIN code.
                   </p>
                 </div>
               </div>

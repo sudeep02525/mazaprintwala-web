@@ -59,7 +59,7 @@ export default function PromoBanners() {
             >
               {/* Background Image / Texture */}
               <div className="absolute inset-0 opacity-20 mix-blend-overlay group-hover:scale-110 transition-transform duration-700">
-                <img src="https://images.unsplash.com/photo-1542744173-8e7e53415bb0?auto=format&fit=crop&w=800&q=80" alt="Texture" className="w-full h-full object-cover" />
+                <div className="w-full h-full bg-gradient-to-br from-[#0082CA]/25 via-transparent to-emerald-500/20" aria-hidden="true" />
               </div>
 
               <div className="relative z-10 flex flex-col h-full justify-between">

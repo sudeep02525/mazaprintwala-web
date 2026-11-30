@@ -19,7 +19,7 @@ function TemplateCard({ template, slug, router }) {
   }];
   
   const activeVariant = variants[activeVariantIndex];
-  const mainImage = getImageUrl(activeVariant.previewFront) || 'https://images.unsplash.com/photo-1586075010923-2dd4570fb338?auto=format&fit=crop&w=300&q=80';
+  const mainImage = getImageUrl(activeVariant.previewFront) || '/placeholder-product.svg';
   const backImage = getImageUrl(activeVariant.previewBack);
 
   const handleClick = () => {

@@ -42,7 +42,7 @@ function QuickViewModal({ product, onClose }) {
           
           <div className="w-full md:w-1/2 bg-[var(--bg-subtle)] aspect-square md:aspect-auto">
             <img 
-              src={getImageUrl(product.images?.[0]) || 'https://images.unsplash.com/photo-1586075010923-2dd4570fb338?auto=format&fit=crop&w=600&q=80'} 
+              src={getImageUrl(product.images?.[0]) || '/placeholder-product.svg'} 
               alt={product.name} 
               className="w-full h-full object-cover mix-blend-multiply"
             />
@@ -594,7 +594,7 @@ export function CategoryContent({ subSlug }) {
                         ) : (
                           <div className="bg-[var(--bg-card)] p-4 rounded-lg border border-[var(--border)] shadow-sm hover:shadow-md transition-all flex flex-col sm:flex-row gap-6 group h-full">
                             <div className="w-full sm:w-48 aspect-[4/3] rounded-lg overflow-hidden shrink-0 relative">
-                              <img src={getImageUrl(prod.images?.[0]) || 'https://images.unsplash.com/photo-1586075010923-2dd4570fb338?auto=format&fit=crop&w=300&q=80'} className="w-full h-full object-cover group-hover:scale-110 transition-transform duration-500" alt={prod.name} />
+                              <img src={getImageUrl(prod.images?.[0]) || '/placeholder-product.svg'} className="w-full h-full object-cover group-hover:scale-110 transition-transform duration-500" alt={prod.name} />
                             </div>
                             <div className="flex-1 flex flex-col py-2">
                               <div className="flex justify-between items-start mb-2">
