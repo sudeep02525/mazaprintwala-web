@@ -165,6 +165,7 @@ export default function Header() {
   const [scrolled, setScrolled] = useState(false);
 
   useEffect(() => {
+    // eslint-disable-next-line react-hooks/set-state-in-effect
     setIsMounted(true);
     fetchCart();
     
@@ -422,7 +423,7 @@ export default function Header() {
                            <div className="p-4 text-center text-[13px] font-medium text-[var(--text-faint)]">Searching...</div>
                         ) : flatSuggestions.length === 0 ? (
                            <div className="p-4 text-center text-[13px] font-medium text-[var(--text-faint)]">
-                             No results found for "{searchQuery}"
+                             No results found for &quot;{searchQuery}&quot;
                            </div>
                         ) : (
                            <div className="mb-1">
@@ -532,11 +533,11 @@ export default function Header() {
               </div>
             </Link>
 
-            {/* Auth / Account */}
+            {/* Auth / Account (Desktop only - mobile is shown inside hamburger drawer) */}
             {!isMounted ? (
-              <div className="w-9 sm:w-[90px] h-9 rounded animate-pulse bg-[var(--hover)]" />
+              <div className="hidden md:block w-9 sm:w-[90px] h-9 rounded animate-pulse bg-[var(--hover)]" />
             ) : isAuthenticated ? (
-              <div className="relative" ref={profileRef}>
+              <div className="relative hidden md:block" ref={profileRef}>
                 <button
                   type="button"
                   onClick={() => setIsProfileOpen((v) => !v)}
@@ -548,10 +549,10 @@ export default function Header() {
                   <span className="flex items-center justify-center w-9 h-9 rounded-full bg-[#0082CA] text-white text-sm font-bold shrink-0">
                     {initials}
                   </span>
-                  <span className="hidden sm:block text-xs font-bold text-[var(--text-main)] max-w-[90px] truncate">
+                  <span className="text-xs font-bold text-[var(--text-main)] max-w-[90px] truncate">
                     {(user?.name || '').split(' ')[0] || 'Account'}
                   </span>
-                  <ChevronDown className={`hidden sm:block w-4 h-4 text-[var(--text-muted)] transition-transform ${isProfileOpen ? 'rotate-180' : ''}`} />
+                  <ChevronDown className={`w-4 h-4 text-[var(--text-muted)] transition-transform ${isProfileOpen ? 'rotate-180' : ''}`} />
                 </button>
 
                 {isProfileOpen && (
@@ -587,12 +588,12 @@ export default function Header() {
             ) : (
               <Link
                 href="/login"
-                className="flex items-center justify-center sm:justify-start gap-2 text-[var(--text-main)] hover:text-[#0082CA] transition-colors font-bold text-sm w-9 sm:w-[90px] h-9 sm:h-auto rounded-full sm:rounded-none hover:bg-[var(--hover)] sm:hover:bg-transparent"
+                className="hidden md:flex items-center justify-start gap-2 text-[var(--text-main)] hover:text-[#0082CA] transition-colors font-bold text-sm w-[90px] py-1.5 px-2 rounded-lg hover:bg-[var(--hover)]"
                 title={t('header.account')}
                 aria-label={t('header.account')}
               >
                 <User className="w-5 h-5 shrink-0" />
-                <span className="hidden sm:inline whitespace-nowrap">{t('header.account')}</span>
+                <span className="whitespace-nowrap">{t('header.account')}</span>
               </Link>
             )}
 
@@ -699,30 +700,50 @@ export default function Header() {
       >
         <div className="space-y-6">
           {/* Mobile User Profile / Auth */}
-          <div className="p-3 bg-[var(--bg-subtle)] rounded-xl border border-[var(--border)]">
+          <div className="p-3 bg-[var(--bg-subtle)] rounded-xl border border-[var(--border)] space-y-3">
             {isAuthenticated ? (
-              <div className="flex items-center justify-between">
-                <Link
-                  href="/account"
-                  onClick={() => setIsMobileMenuOpen(false)}
-                  className="flex items-center gap-3 flex-1 min-w-0"
-                >
-                  <div className="w-10 h-10 rounded-full bg-[#0082CA]/10 text-[#0082CA] flex items-center justify-center shrink-0 font-bold">
-                    <User className="w-5 h-5" />
+              <>
+                <div className="flex items-center justify-between pb-2 border-b border-[var(--border)]">
+                  <div className="flex items-center gap-3 min-w-0 flex-1">
+                    <span className="flex items-center justify-center w-10 h-10 rounded-full bg-[#0082CA] text-white text-sm font-bold shrink-0 shadow-xs">
+                      {initials}
+                    </span>
+                    <div className="min-w-0 flex-1">
+                      <p className="text-sm font-bold text-[var(--text-main)] truncate">{user?.name || 'My Account'}</p>
+                      <p className="text-xs text-[var(--text-muted)] truncate">{user?.email}</p>
+                    </div>
                   </div>
-                  <div className="min-w-0 flex-1">
-                    <p className="text-sm font-bold text-[var(--text-main)] truncate">{user?.name || 'My Account'}</p>
-                    <p className="text-xs text-[var(--text-muted)] truncate">{user?.email}</p>
-                  </div>
-                </Link>
+                </div>
+
+                <div className="grid grid-cols-2 gap-2">
+                  <Link
+                    href="/account"
+                    onClick={() => setIsMobileMenuOpen(false)}
+                    className="flex items-center gap-2 p-2 rounded-lg bg-[var(--bg-card)] hover:bg-[var(--hover)] text-[var(--text-main)] text-xs font-semibold border border-[var(--border)] transition-colors"
+                  >
+                    <User className="w-4 h-4 text-[#0082CA] shrink-0" />
+                    <span className="truncate">My Account</span>
+                  </Link>
+
+                  <Link
+                    href="/orders"
+                    onClick={() => setIsMobileMenuOpen(false)}
+                    className="flex items-center gap-2 p-2 rounded-lg bg-[var(--bg-card)] hover:bg-[var(--hover)] text-[var(--text-main)] text-xs font-semibold border border-[var(--border)] transition-colors"
+                  >
+                    <Package className="w-4 h-4 text-[#0082CA] shrink-0" />
+                    <span className="truncate">My Orders</span>
+                  </Link>
+                </div>
+
                 <button
+                  type="button"
                   onClick={() => { logout(); setIsMobileMenuOpen(false); }}
-                  className="p-2 text-[var(--text-muted)] hover:text-red-500 rounded-lg hover:bg-red-500/10 transition-colors"
-                  title="Logout"
+                  className="w-full flex items-center justify-center gap-2 py-2 px-3 text-xs font-bold text-red-600 hover:bg-red-50 dark:hover:bg-red-950/30 rounded-lg transition-colors cursor-pointer border border-red-200 dark:border-red-900/40"
                 >
-                  <LogOut className="w-5 h-5" />
+                  <LogOut className="w-3.5 h-3.5" />
+                  <span>Sign out</span>
                 </button>
-              </div>
+              </>
             ) : (
               <Link
                 href="/login"
@@ -733,7 +754,10 @@ export default function Header() {
                   <div className="w-9 h-9 rounded-full bg-[#0082CA]/10 text-[#0082CA] flex items-center justify-center">
                     <User className="w-4 h-4" />
                   </div>
-                  <span>{t('header.account')} / Sign In</span>
+                  <div>
+                    <p className="text-sm font-bold text-[var(--text-main)]">{t('header.account')} / Sign In</p>
+                    <p className="text-[11px] text-[var(--text-muted)] font-normal">Login or create an account</p>
+                  </div>
                 </div>
                 <ChevronRight className="w-4 h-4 text-[var(--text-faint)]" />
               </Link>
