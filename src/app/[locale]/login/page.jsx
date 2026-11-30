@@ -19,11 +19,11 @@ export default function LoginPage() {
   const searchParams = useSearchParams();
   // Where to go after signing in. A ?next= value is only honoured when it is a
   // relative in-app path, so the parameter cannot be used as an open redirect.
-  const rawNext = searchParams.get('next') || '/account';
+  const rawNext = searchParams.get('next') || '/';
   const nextUrl =
     rawNext.startsWith('/') && !rawNext.startsWith('//') && !rawNext.includes('://')
       ? rawNext
-      : '/account';
+      : '/';
 
   useEffect(() => {
     if (isAuthenticated) {

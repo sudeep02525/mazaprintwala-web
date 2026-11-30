@@ -29,7 +29,11 @@ export default function RegisterPage() {
   const { register, isLoading, error: storeError, isAuthenticated } = useAuthStore();
   const router = useRouter();
   const searchParams = useSearchParams();
-  const nextUrl = searchParams.get('next') || '/orders';
+  const rawNext = searchParams.get('next') || '/';
+  const nextUrl =
+    rawNext.startsWith('/') && !rawNext.startsWith('//') && !rawNext.includes('://')
+      ? rawNext
+      : '/';
 
   useEffect(() => {
     if (isAuthenticated) {
