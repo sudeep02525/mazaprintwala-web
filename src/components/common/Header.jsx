@@ -1,7 +1,6 @@
 "use client";
 
 import React, { useState, useEffect, useRef } from "react";
-import { productUrl } from '@/lib/productUrl.js';
 import { Link, useRouter, usePathname } from '@/i18n/routing.js';
 import Image from "next/image";
 import { useQuery } from "@tanstack/react-query";
@@ -119,30 +118,12 @@ export default function Header() {
   };
 
   const goTo = (item) => {
-    if (item.type === 'product') {
-      const t = (item.name || '').trim();
-      if (t) {
-        addRecent(t);
-        axiosInstance.post('/search/log', { term: t, originalTerm: t }).catch(() => {});
-        track('Search', { search_string: t });
-      }
-      router.push(productUrl(item));
-    } else if (item.type === 'category') {
-      const t = (item.name || item.term || '').trim();
-      if (t) {
-        addRecent(t);
-        axiosInstance.post('/search/log', { term: t }).catch(() => {});
-      }
-      if (item.slug) {
-        router.push(`/${item.slug}`);
-      } else {
-        commitSearch(t);
-        return;
-      }
-    } else {
-      commitSearch(item.term);
+    const term = (item.name || item.term || '').trim();
+    if (term) {
+      commitSearch(term);
       return;
     }
+    if (item.slug) router.push(`/${item.slug}`);
     setSearchQuery('');
     setIsSearchFocused(false);
   };
