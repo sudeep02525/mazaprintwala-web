@@ -8,7 +8,7 @@ const API = process.env.NEXT_PUBLIC_API_URL || 'http://localhost:5000';
 
 async function getCategory(slug) {
   try {
-    const res = await fetch(`${API}/api/categories/${slug}`, { next: { revalidate: 3600 } });
+    const res = await fetch(`${API}/api/categories/${slug}`, { next: { revalidate: 60 } });
     const data = await res.json();
     return data?.data?.category || data?.category || null;
   } catch {
@@ -18,7 +18,7 @@ async function getCategory(slug) {
 
 async function getProduct(slug) {
   try {
-    const res = await fetch(`${API}/api/products/${slug}`, { next: { revalidate: 3600 } });
+    const res = await fetch(`${API}/api/products/${slug}`, { next: { revalidate: 60 } });
     const data = await res.json();
     return data?.data?.product || data?.product || null;
   } catch {
@@ -33,6 +33,68 @@ const findSubcategory = (category, subSlug) => {
   }
   return null;
 };
+
+const normalise = (value) =>
+  String(value || '')
+    .toLowerCase()
+    .replace(/[^a-z0-9]+/g, ' ')
+    .trim();
+
+// Singular/plural and filler words should not stop a match:
+// "standard cards" vs "standard-card".
+const loose = (value) =>
+  normalise(value)
+    .replace(/\b(visiting|card|cards|the)\b/g, ' ')
+    .replace(/\s+/g, ' ')
+    .trim();
+
+const singleMatch = (items, predicate) => {
+  const hits = items.filter(predicate);
+  return hits.length === 1 ? hits[0] : null;
+};
+
+async function getProductForMenuEntry(categorySlug, sub) {
+  try {
+    const res = await fetch(
+      `${API}/api/products?category=${categorySlug}&limit=200`,
+      { next: { revalidate: 60 } }
+    );
+    const data = await res.json();
+    const products = data?.data?.products || data?.products || [];
+    if (!Array.isArray(products) || products.length === 0) return null;
+
+    return (
+      singleMatch(products, (p) => normalise(p.name) === normalise(sub.name)) ||
+      singleMatch(products, (p) => loose(p.slug) === loose(sub.slug)) ||
+      singleMatch(products, (p) => loose(p.name) === loose(sub.name))
+    );
+  } catch {
+    return null;
+  }
+}
+
+const redirectToLocalized = (locale, targetPath) => {
+  redirect(locale && locale !== 'en' ? `/${locale}${targetPath}` : targetPath);
+};
+
+const renderProductDetail = (productSlug, categorySlug, categoryName) => (
+  <Suspense
+    fallback={
+      <div className="max-w-7xl mx-auto px-4 py-20 text-center space-y-4">
+        <div className="w-10 h-10 border-4 border-[#0082CA] border-t-transparent rounded-full animate-spin mx-auto"></div>
+        <p className="text-xs font-bold text-[var(--text-muted)] uppercase tracking-wider">
+          Loading product specifications...
+        </p>
+      </div>
+    }
+  >
+    <ProductDetailContent
+      slug={productSlug}
+      fallbackCategorySlug={categorySlug}
+      fallbackCategoryName={categoryName}
+    />
+  </Suspense>
+);
 
 export async function generateMetadata({ params }) {
   const { slug, subSlug } = await params;
@@ -71,6 +133,13 @@ export default async function CategoryOrProductPage({ params }) {
   // 1. a subcategory of this category, e.g. /visiting-cards/matte-cards
   const sub = findSubcategory(category, subSlug);
   if (sub) {
+    const productForEntry = await getProductForMenuEntry(slug, sub);
+    if (productForEntry?.slug && productForEntry.slug !== subSlug) {
+      redirectToLocalized(locale, `/${slug}/${productForEntry.slug}`);
+    }
+    if (productForEntry?.slug === subSlug) {
+      return renderProductDetail(subSlug, slug, category.name);
+    }
     return (
       <Suspense fallback={<PageSkeleton />}>
         <CategoryContent subSlug={subSlug} key={subSlug} />
@@ -85,28 +154,10 @@ export default async function CategoryOrProductPage({ params }) {
     // A stale or hand-typed category in the URL should not 404 - send the visitor
     // to the product's real address instead.
     if (productCategorySlug && productCategorySlug !== slug) {
-      const targetPath = `/${productCategorySlug}/${product.slug || subSlug}`;
-      redirect(locale && locale !== 'en' ? `/${locale}${targetPath}` : targetPath);
+      redirectToLocalized(locale, `/${productCategorySlug}/${product.slug || subSlug}`);
     }
 
-    return (
-      <Suspense
-        fallback={
-          <div className="max-w-7xl mx-auto px-4 py-20 text-center space-y-4">
-            <div className="w-10 h-10 border-4 border-[#0082CA] border-t-transparent rounded-full animate-spin mx-auto"></div>
-            <p className="text-xs font-bold text-[var(--text-muted)] uppercase tracking-wider">
-              Loading product specifications...
-            </p>
-          </div>
-        }
-      >
-        <ProductDetailContent
-          slug={subSlug}
-          fallbackCategorySlug={slug}
-          fallbackCategoryName={category.name}
-        />
-      </Suspense>
-    );
+    return renderProductDetail(subSlug, slug, category.name);
   }
 
   notFound();
