@@ -10,24 +10,24 @@ export default function NotFoundPage() {
       <div className="absolute top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2 w-[550px] h-[550px] bg-[#0082CA]/10 rounded-full blur-3xl pointer-events-none" />
       <div className="absolute top-1/4 left-1/3 w-[300px] h-[300px] bg-indigo-500/10 rounded-full blur-2xl pointer-events-none" />
 
-      <div className="max-w-xl w-full bg-[var(--bg-card)]/90 backdrop-blur-xl p-8 sm:p-12 rounded-2xl shadow-[0_20px_50px_rgba(0,0,0,0.08)] border border-[var(--border)] text-center relative z-10">
+      <div className="max-w-lg w-full bg-[var(--bg-card)]/90 backdrop-blur-xl p-7 sm:p-9 rounded-2xl shadow-[0_20px_50px_rgba(0,0,0,0.08)] border border-[var(--border)] text-center relative z-10">
         
-        {/* Large Gradient 404 Number */}
-        <div className="relative inline-block mb-2">
-          <span className="font-display text-8xl sm:text-9xl font-black bg-gradient-to-br from-[#0082CA] via-[#00A3FF] to-indigo-600 bg-clip-text text-transparent tracking-tighter select-none">
+        {/* 404 mark: the badge sits beside the number, not on top of it */}
+        <div className="flex items-center justify-center gap-2.5 mb-3">
+          <span className="font-display text-5xl sm:text-6xl font-black bg-gradient-to-br from-[#0082CA] via-[#00A3FF] to-indigo-600 bg-clip-text text-transparent tracking-tight select-none leading-none">
             404
           </span>
-          <div className="absolute -bottom-2 right-2 w-10 h-10 rounded-xl bg-amber-500/15 border border-amber-500/30 flex items-center justify-center text-amber-500">
-            <Compass className="w-5 h-5 animate-spin" style={{ animationDuration: '10s' }} />
-          </div>
+          <span className="w-8 h-8 rounded-lg bg-amber-500/15 border border-amber-500/30 flex items-center justify-center text-amber-500 shrink-0">
+            <Compass className="w-4 h-4" />
+          </span>
         </div>
 
-        <h1 className="font-display text-2xl sm:text-3xl font-bold text-[var(--text-main)] tracking-tight mb-3">
+        <h1 className="font-display text-xl sm:text-2xl font-bold text-[var(--text-main)] tracking-tight mb-2">
           Page Not Found or Moved
         </h1>
         
-        <p className="text-sm sm:text-base text-[var(--text-muted)] mb-8 font-medium leading-relaxed max-w-md mx-auto">
-          The page or product link you followed doesn't exist, has been updated, or is temporarily unavailable. Let's get you back on track!
+        <p className="text-sm text-[var(--text-muted)] mb-6 font-medium leading-relaxed max-w-md mx-auto">
+          The page or product link you followed doesn&apos;t exist, has been updated, or is temporarily unavailable. Let&apos;s get you back on track!
         </p>
 
         {/* Action Buttons */}

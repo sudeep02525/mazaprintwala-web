@@ -1,5 +1,5 @@
 import React, { Suspense } from 'react';
-import { notFound } from 'next/navigation';
+import { notFound, redirect } from 'next/navigation';
 import { CategoryContent } from '../CategoryView.jsx';
 import { ProductDetailContent } from '../../products/[slug]/ProductView.jsx';
 import PageSkeleton from '@/components/ui/PageSkeleton.jsx';
@@ -63,7 +63,7 @@ export async function generateMetadata({ params }) {
 }
 
 export default async function CategoryOrProductPage({ params }) {
-  const { slug, subSlug } = await params;
+  const { locale, slug, subSlug } = await params;
 
   const category = await getCategory(slug);
   if (!category) notFound();
@@ -82,7 +82,12 @@ export default async function CategoryOrProductPage({ params }) {
   const product = await getProduct(subSlug);
   if (product) {
     const productCategorySlug = product?.category?.slug;
-    if (productCategorySlug && productCategorySlug !== slug) notFound();
+    // A stale or hand-typed category in the URL should not 404 - send the visitor
+    // to the product's real address instead.
+    if (productCategorySlug && productCategorySlug !== slug) {
+      const targetPath = `/${productCategorySlug}/${product.slug || subSlug}`;
+      redirect(locale && locale !== 'en' ? `/${locale}${targetPath}` : targetPath);
+    }
 
     return (
       <Suspense
