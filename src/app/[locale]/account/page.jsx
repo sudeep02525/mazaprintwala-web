@@ -2,8 +2,10 @@
 
 import React, { useState, useEffect } from 'react';
 import { useAuthStore } from '@/store/authStore.js';
+import { useTheme } from '@/hooks/useTheme.js';
 import { useRouter, Link } from '@/i18n/routing.js';
 import { useSearchParams } from 'next/navigation';
+import { useTranslations } from 'next-intl';
 import {
   User,
   MapPin,
@@ -24,12 +26,25 @@ import {
   EyeOff,
   ArrowRight,
   LogOut,
+  Settings,
+  Sun,
+  Moon,
+  Monitor,
 } from 'lucide-react';
+
+const VALID_TABS = new Set(['profile', 'addresses', 'security', 'settings']);
 
 export default function AccountPage() {
   const searchParams = useSearchParams();
-  const initialTab = searchParams.get('tab') || 'profile';
-  const [activeTab, setActiveTab] = useState(initialTab);
+  const router = useRouter();
+  const t = useTranslations();
+  const { theme, isDark, setTheme } = useTheme();
+
+  const tabParam = searchParams.get('tab');
+  const activeTab = VALID_TABS.has(tabParam) ? tabParam : 'profile';
+  const selectTab = (nextTab) => {
+    router.replace(nextTab === 'profile' ? '/account' : `/account?tab=${nextTab}`, { scroll: false });
+  };
 
   const {
     user,
@@ -47,8 +62,6 @@ export default function AccountPage() {
     setDefaultAddress,
     logout,
   } = useAuthStore();
-
-  const router = useRouter();
 
   // Redirect if not authenticated
   useEffect(() => {
@@ -304,7 +317,7 @@ export default function AccountPage() {
           <div className="lg:col-span-1 space-y-2">
             <button
               type="button"
-              onClick={() => setActiveTab('profile')}
+              onClick={() => selectTab('profile')}
               className={`w-full flex items-center gap-3 px-4 py-3 rounded-xl font-bold text-sm text-left transition-all cursor-pointer ${
                 activeTab === 'profile'
                   ? 'bg-[#0082CA] text-white shadow-sm'
@@ -317,7 +330,7 @@ export default function AccountPage() {
 
             <button
               type="button"
-              onClick={() => setActiveTab('addresses')}
+              onClick={() => selectTab('addresses')}
               className={`w-full flex items-center gap-3 px-4 py-3 rounded-xl font-bold text-sm text-left transition-all cursor-pointer ${
                 activeTab === 'addresses'
                   ? 'bg-[#0082CA] text-white shadow-sm'
@@ -337,7 +350,7 @@ export default function AccountPage() {
 
             <button
               type="button"
-              onClick={() => setActiveTab('security')}
+              onClick={() => selectTab('security')}
               className={`w-full flex items-center gap-3 px-4 py-3 rounded-xl font-bold text-sm text-left transition-all cursor-pointer ${
                 activeTab === 'security'
                   ? 'bg-[#0082CA] text-white shadow-sm'
@@ -346,6 +359,19 @@ export default function AccountPage() {
             >
               <Lock className="w-4 h-4 shrink-0" />
               <span>Security & Password</span>
+            </button>
+
+            <button
+              type="button"
+              onClick={() => selectTab('settings')}
+              className={`w-full flex items-center gap-3 px-4 py-3 rounded-xl font-bold text-sm text-left transition-all cursor-pointer ${
+                activeTab === 'settings'
+                  ? 'bg-[#0082CA] text-white shadow-sm'
+                  : 'bg-[var(--bg-card)] text-[var(--text-main)] hover:bg-[var(--hover)] border border-[var(--border)]'
+              }`}
+            >
+              <Settings className="w-4 h-4 shrink-0" />
+              <span>Settings</span>
             </button>
 
             <Link
@@ -706,6 +732,95 @@ export default function AccountPage() {
                     </button>
                   </div>
                 </form>
+              </div>
+            )}
+
+            {/* TAB 4: Settings (Theme / Appearance) */}
+            {activeTab === 'settings' && (
+              <div className="bg-[var(--bg-card)] rounded-2xl border border-[var(--border)] p-6 sm:p-8 shadow-xs space-y-6">
+                <div className="border-b border-[var(--border)] pb-4">
+                  <h2 className="text-lg font-bold text-[var(--text-main)]">Account Settings</h2>
+                  <p className="text-xs text-[var(--text-muted)] mt-0.5">
+                    Manage your display theme and storefront preferences
+                  </p>
+                </div>
+
+                <div className="space-y-3">
+                  <div className="flex items-center justify-between">
+                    <div>
+                      <h3 className="text-sm font-bold text-[var(--text-main)]">
+                        {t.has('header.appearance') ? t('header.appearance') : 'Appearance'}
+                      </h3>
+                      <p className="text-xs text-[var(--text-muted)] mt-0.5">
+                        Choose between Light mode, Dark mode, or your device setting
+                      </p>
+                    </div>
+                    <span className="text-[11px] font-semibold px-2.5 py-1 rounded-full bg-[var(--bg-subtle)] border border-[var(--border)] text-[var(--text-muted)]">
+                      {isDark ? 'Dark active' : 'Light active'}
+                    </span>
+                  </div>
+
+                  <div
+                    role="radiogroup"
+                    aria-label="Appearance Theme"
+                    className="grid grid-cols-1 sm:grid-cols-3 gap-3 pt-1"
+                  >
+                    {[
+                      {
+                        id: 'light',
+                        label: t.has('header.themeLight') ? t('header.themeLight') : 'Light',
+                        desc: 'Bright and crisp daylight view',
+                        icon: Sun,
+                      },
+                      {
+                        id: 'dark',
+                        label: t.has('header.themeDark') ? t('header.themeDark') : 'Dark',
+                        desc: 'Comfortable in low-light rooms',
+                        icon: Moon,
+                      },
+                      {
+                        id: 'system',
+                        label: t.has('header.themeSystem') ? t('header.themeSystem') : 'System',
+                        desc: 'Follow your OS appearance',
+                        icon: Monitor,
+                      },
+                    ].map((opt) => {
+                      const Icon = opt.icon;
+                      const isSelected = theme === opt.id;
+                      return (
+                        <button
+                          key={opt.id}
+                          type="button"
+                          role="radio"
+                          aria-checked={isSelected}
+                          onClick={() => setTheme(opt.id)}
+                          className={`p-4 rounded-xl border-2 text-left transition-all cursor-pointer flex items-start gap-3 ${
+                            isSelected
+                              ? 'border-[#0082CA] bg-[#0082CA]/10'
+                              : 'border-[var(--border)] bg-[var(--bg-subtle)] hover:border-[var(--border-strong)]'
+                          }`}
+                        >
+                          <div
+                            className={`w-9 h-9 rounded-lg flex items-center justify-center shrink-0 ${
+                              isSelected
+                                ? 'bg-[#0082CA] text-white'
+                                : 'bg-[var(--bg-card)] text-[var(--text-muted)] border border-[var(--border)]'
+                            }`}
+                          >
+                            <Icon className="w-4 h-4" />
+                          </div>
+                          <div className="min-w-0 flex-1">
+                            <div className="flex items-center justify-between gap-2">
+                              <span className="text-sm font-bold text-[var(--text-main)]">{opt.label}</span>
+                              {isSelected && <Check className="w-4 h-4 text-[#0082CA] shrink-0" />}
+                            </div>
+                            <p className="text-[11px] text-[var(--text-muted)] mt-0.5 leading-snug">{opt.desc}</p>
+                          </div>
+                        </button>
+                      );
+                    })}
+                  </div>
+                </div>
               </div>
             )}
 
