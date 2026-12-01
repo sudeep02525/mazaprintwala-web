@@ -454,14 +454,11 @@ export default function Header() {
                                       activeIndex === i ? 'bg-[var(--bg-subtle)]' : 'hover:bg-[var(--bg-subtle)]'
                                     }`}
                                   >
+                                    {/* A suggestion is a search term, not a product card:
+                                        no price, no second line. */}
                                     <span className="block text-[14px] text-[var(--text-main)] truncate">
                                       {item.name || item.term}
                                     </span>
-                                    {item.type === 'product' && item.startingPrice ? (
-                                      <span className="block text-[11px] text-[var(--text-faint)] mt-0.5">
-                                        from ₹{item.startingPrice}
-                                      </span>
-                                    ) : null}
                                   </button>
                                 </li>
                               ))}
