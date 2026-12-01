@@ -7,6 +7,7 @@ import { Link, useRouter } from '@/i18n/routing.js';
 import { useSearchParams } from 'next/navigation';
 import axiosInstance from '@/services/axiosInstance.js';
 import { getImageUrl } from '@/utils/getImageUrl.js';
+import { productUrl } from '@/lib/productUrl.js';
 
 function TemplateCard({ template, slug, unitPrice, quantity, onOpen }) {
   const [activeVariant, setActiveVariant] = useState(0);
@@ -152,7 +153,7 @@ export default function DesignGalleryPage({ params }) {
           <span>/</span>
           <Link href="/products" className="hover:text-[var(--text-main)]">Products</Link>
           <span>/</span>
-          <Link href={`/products/${slug}`} className="hover:text-[var(--text-main)]">{product?.name || slug}</Link>
+          <Link href={productUrl(product)} className="hover:text-[var(--text-main)]">{product?.name || slug}</Link>
           <span>/</span>
           <span className="text-[var(--text-main)] font-extrabold">Designs</span>
         </div>
@@ -180,7 +181,7 @@ export default function DesignGalleryPage({ params }) {
               />
             </div>
             <Link
-              href={`/products/${slug}`}
+              href={productUrl(product)}
               className="px-4 py-2.5 rounded-lg border border-[var(--border)] bg-[var(--bg-card)] text-xs font-bold text-[var(--text-main)] flex items-center gap-1.5"
             >
               <ArrowLeft className="w-3.5 h-3.5" /> Back to product
@@ -204,7 +205,7 @@ export default function DesignGalleryPage({ params }) {
           <div className="grid grid-cols-2 md:grid-cols-3 lg:grid-cols-5 gap-4">
             {/* Upload entry, first card like VistaPrint */}
             <Link
-              href={`/products/${slug}`}
+              href={productUrl(product)}
               className="rounded-xl border-2 border-dashed border-[var(--border-strong)] bg-[var(--bg-card)] flex flex-col items-center justify-center gap-2 p-4 min-h-[240px] hover:border-[#0082CA] transition-colors"
             >
               <CloudUpload className="w-8 h-8 text-[#0082CA]" />

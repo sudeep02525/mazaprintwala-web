@@ -1,6 +1,7 @@
 "use client";
 
 import React, { useState, useEffect, useRef } from "react";
+import { productUrl } from '@/lib/productUrl.js';
 import { Link, useRouter, usePathname } from '@/i18n/routing.js';
 import Image from "next/image";
 import { useQuery } from "@tanstack/react-query";
@@ -122,7 +123,7 @@ export default function Header() {
         axiosInstance.post('/search/log', { term: t, originalTerm: t }).catch(() => {});
         track('Search', { search_string: t });
       }
-      router.push(`/products/${item.slug || item._id}`);
+      router.push(productUrl(item));
     } else if (item.type === 'category') {
       commitSearch(item.term || item.name);
     } else {

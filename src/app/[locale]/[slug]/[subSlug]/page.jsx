@@ -1,53 +1,108 @@
-import React, { Suspense, use } from 'react';
+import React, { Suspense } from 'react';
+import { notFound } from 'next/navigation';
 import { CategoryContent } from '../CategoryView.jsx';
+import { ProductDetailContent } from '../../products/[slug]/ProductView.jsx';
 import PageSkeleton from '@/components/ui/PageSkeleton.jsx';
 
-export async function generateMetadata({ params }) {
-  const unwrappedParams = await params;
+const API = process.env.NEXT_PUBLIC_API_URL || 'http://localhost:5000';
+
+async function getCategory(slug) {
   try {
-    const res = await fetch(`${process.env.NEXT_PUBLIC_API_URL || 'http://localhost:5000'}/api/categories/${unwrappedParams.slug}`, {
-      next: { revalidate: 3600 }
-    });
+    const res = await fetch(`${API}/api/categories/${slug}`, { next: { revalidate: 3600 } });
     const data = await res.json();
-    const category = data?.data?.category || data?.category;
-    
-    // Attempt to find subcategory name if possible
-    let subName = unwrappedParams.subSlug;
-    if (category?.subcategoryGroups) {
-      for (const group of category.subcategoryGroups) {
-        const found = group.items?.find(item => item.slug === unwrappedParams.subSlug);
-        if (found) {
-          subName = found.name;
-          break;
-        }
-      }
-    }
-    
-    if (category) {
-      return {
-        title: `${subName} | ${category.name} | Maza Printwala`,
-        description: `Explore ${subName} in ${category.name} at Maza Printwala`
-      };
-    }
-  } catch (e) {
-    console.error('Metadata fetch error', e);
+    return data?.data?.category || data?.category || null;
+  } catch {
+    return null;
   }
-  
-  return {
-    title: 'Category | Maza Printwala',
-    description: 'Explore premium printed products'
-  };
 }
 
-export default function SubcategoryPage({ params }) {
-  const unwrappedParams = use(params);
-  
-  return (
-    <Suspense fallback={<PageSkeleton />}>
-      <CategoryContent 
-        subSlug={unwrappedParams.subSlug} 
-        key={unwrappedParams.subSlug}
-      />
-    </Suspense>
-  );
+async function getProduct(slug) {
+  try {
+    const res = await fetch(`${API}/api/products/${slug}`, { next: { revalidate: 3600 } });
+    const data = await res.json();
+    return data?.data?.product || data?.product || null;
+  } catch {
+    return null;
+  }
+}
+
+const findSubcategory = (category, subSlug) => {
+  for (const group of category?.subcategoryGroups || []) {
+    const hit = (group.items || []).find((item) => item.slug === subSlug);
+    if (hit) return hit;
+  }
+  return null;
+};
+
+export async function generateMetadata({ params }) {
+  const { slug, subSlug } = await params;
+
+  const category = await getCategory(slug);
+
+  const sub = findSubcategory(category, subSlug);
+  if (sub) {
+    return {
+      title: `${sub.name} | ${category?.name || 'Products'} | Maza Printwala`,
+      description: `Explore ${sub.name} in ${category?.name || ''} at Maza Printwala`,
+    };
+  }
+
+  const product = await getProduct(subSlug);
+  if (product) {
+    return {
+      title: product.metaTitle || `${product.name} | Maza Printwala`,
+      description:
+        product.metaDescription ||
+        product.shortDescription ||
+        `Buy ${product.name} at Maza Printwala`,
+      keywords: product.keywords || product.name,
+    };
+  }
+
+  return { title: 'Category | Maza Printwala', description: 'Explore premium printed products' };
+}
+
+export default async function CategoryOrProductPage({ params }) {
+  const { slug, subSlug } = await params;
+
+  const category = await getCategory(slug);
+  if (!category) notFound();
+
+  // 1. a subcategory of this category, e.g. /visiting-cards/matte-cards
+  const sub = findSubcategory(category, subSlug);
+  if (sub) {
+    return (
+      <Suspense fallback={<PageSkeleton />}>
+        <CategoryContent subSlug={subSlug} key={subSlug} />
+      </Suspense>
+    );
+  }
+
+  // 2. a product under this category, e.g. /visiting-cards/diamond-visiting-cards
+  const product = await getProduct(subSlug);
+  if (product) {
+    const productCategorySlug = product?.category?.slug;
+    if (productCategorySlug && productCategorySlug !== slug) notFound();
+
+    return (
+      <Suspense
+        fallback={
+          <div className="max-w-7xl mx-auto px-4 py-20 text-center space-y-4">
+            <div className="w-10 h-10 border-4 border-[#0082CA] border-t-transparent rounded-full animate-spin mx-auto"></div>
+            <p className="text-xs font-bold text-[var(--text-muted)] uppercase tracking-wider">
+              Loading product specifications...
+            </p>
+          </div>
+        }
+      >
+        <ProductDetailContent
+          slug={subSlug}
+          fallbackCategorySlug={slug}
+          fallbackCategoryName={category.name}
+        />
+      </Suspense>
+    );
+  }
+
+  notFound();
 }

@@ -1,5 +1,6 @@
 'use client';
 import { getImageUrl } from '@/utils/getImageUrl.js';
+import { productUrl } from '@/lib/productUrl.js';
 
 import React, { useState, useEffect } from 'react';
 import { motion } from 'framer-motion';
@@ -40,7 +41,7 @@ export default function RecentlyViewedProducts() {
               transition={{ duration: 0.4 }}
               className="h-full"
             >
-              <Link href={`/products/${prod.slug}`} className="block group">
+              <Link href={productUrl(prod)} className="block group">
                 <div className="w-full aspect-square bg-[var(--bg-subtle)] border border-[var(--border)] rounded-xl overflow-hidden mb-3">
                   <img 
                     src={getImageUrl(prod.images?.[0]?.url || prod.images?.[0]) || 'https://via.placeholder.com/400'} 

@@ -6,6 +6,7 @@ import { Link } from '@/i18n/routing.js';
 import { Package, Star, Info } from 'lucide-react';
 import { useTranslations, useLocale } from 'next-intl';
 import { slugify } from '@/lib/devkit';
+import { productUrl } from '@/lib/productUrl.js';
 
 export default function ProductCard({ product }) {
   const tProd = useTranslations('productCard');
@@ -43,6 +44,7 @@ export default function ProductCard({ product }) {
   // Pricing logic
   // No invented price: a product without basePrice shows 'Price on request'.
   const currentPrice = Number(product.basePrice) || 0;
+  const productHref = productUrl(product);
   const oldPrice = product.mrp || null;
   const hasDiscount = oldPrice && oldPrice > currentPrice;
   const discountPercent = hasDiscount ? Math.round(((oldPrice - currentPrice) / oldPrice) * 100) : 0;
@@ -67,7 +69,7 @@ export default function ProductCard({ product }) {
           )}
         </div>
 
-        <Link href={`/products/${id}`} className="block w-full h-full" draggable={false}>
+        <Link href={productHref} className="block w-full h-full" draggable={false}>
           {image ? (
             <img
               src={getImageUrl(image)}
@@ -92,7 +94,7 @@ export default function ProductCard({ product }) {
         </span>
 
         {/* Product Name */}
-        <Link href={`/products/${id}`} draggable={false}>
+        <Link href={productHref} draggable={false}>
           <h3 className="text-[13px] sm:text-[14px] font-bold text-[var(--text-main)] leading-snug line-clamp-2 hover:text-[#0082CA] transition-colors">
             {name}
           </h3>

@@ -1,5 +1,6 @@
 'use client';
 import { getImageUrl } from '@/utils/getImageUrl.js';
+import { productUrl } from '@/lib/productUrl.js';
 
 import React, { useState, useEffect, Suspense, useMemo } from 'react';
 import { Link } from '@/i18n/routing.js';
@@ -74,7 +75,7 @@ function QuickViewModal({ product, onClose }) {
             </p>
 
             <div className="space-y-4">
-              <Link href={`/products/${product._id}`} className="block w-full">
+              <Link href={productUrl(product)} className="block w-full">
                 <button className="w-full py-3.5 bg-[#0082CA] text-white font-bold rounded-lg hover:bg-[#0068A2] transition-colors flex items-center justify-center gap-2 shadow-sm">
                   Customize & Buy <ArrowUpDown className="w-4 h-4 rotate-90" />
                 </button>
@@ -517,7 +518,7 @@ export function CatalogueContent() {
                           <div className="flex-1 flex flex-col py-2">
                             <div className="flex justify-between items-start mb-2">
                               <div>
-                                <h3 className="text-xl font-extrabold text-[var(--text-main)] group-hover:text-[#0082CA] transition-colors"><Link href={`/products/${prod._id}`}>{prod.name}</Link></h3>
+                                <h3 className="text-xl font-extrabold text-[var(--text-main)] group-hover:text-[#0082CA] transition-colors"><Link href={productUrl(prod)}>{prod.name}</Link></h3>
                                 <p className="text-xs font-bold text-emerald-600 mt-1 uppercase tracking-wider">Fast Dispatch Available</p>
                               </div>
                               <div className="text-right">
@@ -527,7 +528,7 @@ export function CatalogueContent() {
                             </div>
                             <p className="text-sm text-[var(--text-muted)] font-medium line-clamp-2 mb-6">{prod.description || 'Premium quality print material offering exceptional durability and professional finish.'}</p>
                             <div className="mt-auto flex items-center gap-3">
-                              <Link href={`/products/${prod._id}`} className="flex-1">
+                              <Link href={productUrl(prod)} className="flex-1">
                                 <button className="w-full bg-[#0082CA] hover:bg-[#0068A2] text-white px-6 py-2.5 rounded-lg font-bold text-sm transition-colors flex items-center justify-center gap-2">
                                   <ShoppingCart className="w-4 h-4" /> Customize Now
                                 </button>

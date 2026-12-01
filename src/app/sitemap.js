@@ -62,15 +62,17 @@ export default async function sitemap() {
       const products = prodRes?.data?.products || prodRes?.products || [];
       products.forEach((prod) => {
         const prodSlug = prod.slug || prod._id;
-        if (prodSlug) {
-          routes.push({
-            url: `${baseUrl}/products/${prodSlug}`,
-            lastModified: prod.updatedAt ? new Date(prod.updatedAt) : new Date(),
-            changeFrequency: 'weekly',
-            priority: 0.9,
-            alternates: getAlternates(`/products/${prodSlug}`)
-          });
-        }
+        const catSlug = prod?.category?.slug;
+        // A product page only exists under its category now.
+        if (!prodSlug || !catSlug) return;
+        const path = `/${catSlug}/${prodSlug}`;
+        routes.push({
+          url: `${baseUrl}${path}`,
+          lastModified: prod.updatedAt ? new Date(prod.updatedAt) : new Date(),
+          changeFrequency: 'weekly',
+          priority: 0.9,
+          alternates: getAlternates(path)
+        });
       });
     } catch (e) {
       console.warn('Could not fetch products for sitemap:', e.message);

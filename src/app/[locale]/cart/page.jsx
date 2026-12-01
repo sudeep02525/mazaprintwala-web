@@ -1,6 +1,7 @@
 'use client';
 
 import { useEffect, useState } from 'react';
+import { productUrl } from '@/lib/productUrl.js';
 import { Link } from '@/i18n/routing.js';
 import { ShoppingBag, Trash2, ArrowLeft, CheckCircle2, AlertCircle, FileText, LayoutTemplate, Sparkles, ShieldCheck, RefreshCw, Plus, Minus, ArrowRight, Tag, Percent, X, Check } from 'lucide-react';
 import axiosInstance from '@/services/axiosInstance.js';
@@ -226,7 +227,7 @@ export default function CartPage() {
 
                       <div className="space-y-2 flex-1 min-w-0">
                         <Link
-                          href={`/products/${item.product?.slug || ''}`}
+                          href={productUrl(item.product)}
                           className="text-base font-black text-[var(--text-main)] hover:text-[#0082CA] transition-colors block truncate"
                         >
                           {prodName}
