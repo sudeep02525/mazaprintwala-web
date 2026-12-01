@@ -10,7 +10,11 @@ export const productUrl = (product, fallbackCategorySlug) => {
   const slug = product?.slug || product?._id;
   if (!slug) return '/products';
 
-  const categorySlug = product?.category?.slug || fallbackCategorySlug || null;
+  const categorySlug =
+    product?.category?.slug ||
+    product?.categorySlug ||
+    fallbackCategorySlug ||
+    null;
   return categorySlug ? `/${categorySlug}/${slug}` : '/products';
 };
 

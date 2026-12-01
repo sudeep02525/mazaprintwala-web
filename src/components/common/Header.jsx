@@ -12,21 +12,18 @@ import {
   Search,
   Menu,
   PhoneCall,
-  Grid,
   LogOut,
   ChevronRight,
   Globe,
   ChevronDown,
-  Tag,
   Package,
-  Sparkles,
-  TrendingUp,
   Sun,
   Moon,
   Monitor,
   Check,
   Truck,
   HelpCircle,
+  X,
 } from "lucide-react";
 import { useCartStore } from '@/store/cartStore.js';
 import { useAuthStore } from '@/store/authStore.js';
@@ -35,7 +32,6 @@ import MegaMenu from '../ui/MegaMenu.jsx';
 import Drawer from '../ui/Drawer.jsx';
 import axiosInstance from '@/services/axiosInstance.js';
 import { useRecentSearches } from '@/hooks/useRecentSearches.js';
-import { Clock } from 'lucide-react';
 import { track } from '@/lib/track.js';
 import { useTheme } from '@/hooks/useTheme.js';
 
@@ -102,7 +98,14 @@ export default function Header() {
     ...keywords.map(k => ({ type: 'keyword', term: k }))
   ];
 
-  const { recent, add: addRecent, clear: clearRecent, remove: removeRecent } = useRecentSearches();
+  const { recent, add: addRecent, clear: clearRecent } = useRecentSearches();
+
+  const emptySuggestions =
+    recent.length > 0
+      ? recent.map((term) => ({ type: 'keyword', term }))
+      : popular.map((p) => ({ type: 'keyword', term: typeof p === 'string' ? p : p.term }));
+
+  const activeSuggestions = searchQuery.trim() ? flatSuggestions : emptySuggestions;
 
   const commitSearch = (term) => {
     const t = (term || '').trim();
@@ -117,7 +120,7 @@ export default function Header() {
 
   const goTo = (item) => {
     if (item.type === 'product') {
-      const t = item.name.trim();
+      const t = (item.name || '').trim();
       if (t) {
         addRecent(t);
         axiosInstance.post('/search/log', { term: t, originalTerm: t }).catch(() => {});
@@ -125,23 +128,33 @@ export default function Header() {
       }
       router.push(productUrl(item));
     } else if (item.type === 'category') {
-      commitSearch(item.term || item.name);
+      const t = (item.name || item.term || '').trim();
+      if (t) {
+        addRecent(t);
+        axiosInstance.post('/search/log', { term: t }).catch(() => {});
+      }
+      if (item.slug) {
+        router.push(`/${item.slug}`);
+      } else {
+        commitSearch(t);
+        return;
+      }
     } else {
       commitSearch(item.term);
+      return;
     }
     setSearchQuery('');
     setIsSearchFocused(false);
   };
 
   const onSearchKeyDown = (e) => {
-    if (e.key === 'ArrowDown') { e.preventDefault(); setActiveIndex(i => Math.min(i + 1, flatSuggestions.length - 1)); }
+    if (e.key === 'ArrowDown') { e.preventDefault(); setActiveIndex(i => Math.min(i + 1, activeSuggestions.length - 1)); }
     else if (e.key === 'ArrowUp') { e.preventDefault(); setActiveIndex(i => Math.max(i - 1, 0)); }
     else if (e.key === 'Enter') {
       e.preventDefault();
-      if (activeIndex >= 0 && flatSuggestions[activeIndex]) goTo(flatSuggestions[activeIndex]);
+      if (activeIndex >= 0 && activeSuggestions[activeIndex]) goTo(activeSuggestions[activeIndex]);
       else if (searchQuery.trim()) {
-        router.push(`/products?search=${encodeURIComponent(searchQuery.trim())}`);
-        setIsSearchFocused(false);
+        commitSearch(searchQuery);
       }
     }
     else if (e.key === 'Escape') setIsSearchFocused(false);
@@ -242,7 +255,7 @@ export default function Header() {
   const handleSearchSubmit = (e) => {
     e.preventDefault();
     if (!searchQuery.trim()) return;
-    router.push(`/products?search=${encodeURIComponent(searchQuery.trim())}`);
+    commitSearch(searchQuery);
     setIsMobileMenuOpen(false);
   };
 
@@ -343,8 +356,21 @@ export default function Header() {
                 aria-controls="search-listbox"
                 aria-activedescendant={activeIndex >= 0 ? `search-opt-${activeIndex}` : undefined}
                 placeholder={t('header.searchPlaceholder')}
-                className="w-full pl-4 pr-12 py-3 bg-[var(--bg-card)] border border-[var(--border)] focus:border-[#0082CA] rounded-md text-sm text-[var(--text-main)] placeholder-[var(--text-faint)] outline-none ring-0 focus:ring-1 focus:ring-[#0082CA] transition-all shadow-none"
+                className="w-full pl-4 pr-20 py-3 bg-[var(--bg-card)] border border-[var(--border)] focus:border-[#0082CA] rounded-md text-sm text-[var(--text-main)] placeholder-[var(--text-faint)] outline-none ring-0 focus:ring-1 focus:ring-[#0082CA] transition-all shadow-none"
               />
+              {searchQuery && (
+                <button
+                  type="button"
+                  onClick={() => {
+                    setSearchQuery('');
+                    setActiveIndex(-1);
+                  }}
+                  className="absolute right-11 w-7 h-7 flex items-center justify-center rounded-full text-[var(--text-faint)] hover:bg-[var(--hover)] transition-colors cursor-pointer"
+                  aria-label="Clear search"
+                >
+                  <X className="w-4 h-4" />
+                </button>
+              )}
               <button
                 type="submit"
                 className="absolute right-2 w-10 h-10 flex items-center justify-center text-[var(--text-faint)] hover:text-[var(--text-main)] transition-colors bg-transparent"
@@ -354,124 +380,101 @@ export default function Header() {
               </button>
 
               <AnimatePresence>
-                {isSearchFocused && (
+                {isSearchFocused && (searchQuery.trim() || emptySuggestions.length > 0) && (
                   <motion.div
-                    initial={{ opacity: 0, y: 10 }}
+                    initial={{ opacity: 0, y: 6 }}
                     animate={{ opacity: 1, y: 0 }}
-                    exit={{ opacity: 0, y: 10 }}
-                    transition={{ duration: 0.2 }}
+                    exit={{ opacity: 0, y: 6 }}
+                    transition={{ duration: 0.15 }}
                     onMouseDown={(e) => e.preventDefault()}
-                    className="absolute top-full left-0 right-0 mt-1.5 bg-[var(--bg-card)] rounded-xl shadow-[0_8px_30px_rgb(0,0,0,0.12)] border border-[var(--border)] overflow-hidden z-[9999]"
+                    className="absolute top-full left-0 right-0 mt-1 bg-[var(--bg-card)] rounded-lg shadow-[0_8px_24px_rgba(0,0,0,0.10)] border border-[var(--border)] overflow-hidden z-[9999]"
                   >
                     {!searchQuery.trim() ? (
-                      <div className="p-1.5">
+                      <div>
+                        <p className="px-4 pt-2.5 pb-1 text-[12px] text-[var(--text-faint)]">
+                          {recent.length > 0 ? 'Recent searches' : 'Suggested searches'}
+                        </p>
+                        <ul id="search-listbox" role="listbox">
+                          {emptySuggestions.map((item, i) => (
+                            <li
+                              key={`${recent.length > 0 ? 'recent' : 'popular'}-${item.term}`}
+                              role="option"
+                              aria-selected={activeIndex === i}
+                              id={`search-opt-${i}`}
+                            >
+                              <button
+                                type="button"
+                                onClick={() => goTo(item)}
+                                className={`block w-full text-left px-4 py-2.5 transition-colors cursor-pointer ${
+                                  activeIndex === i ? 'bg-[var(--bg-subtle)]' : 'hover:bg-[var(--bg-subtle)]'
+                                }`}
+                              >
+                                <span className="block text-[14px] text-[var(--text-main)] truncate">
+                                  {item.term}
+                                </span>
+                              </button>
+                            </li>
+                          ))}
+                        </ul>
                         {recent.length > 0 && (
-                          <div className="mb-3">
-                            <div className="flex items-center justify-between px-2.5 pt-2 mb-1.5">
-                              <div className="flex items-center gap-1.5">
-                                <Clock className="w-3.5 h-3.5 text-[var(--text-faint)]" />
-                                <h4 className="text-[11px] font-bold text-[var(--text-faint)] uppercase tracking-widest">Recent Searches</h4>
-                              </div>
-                              <button type="button" onClick={clearRecent} className="text-[11px] font-bold text-[#0082CA] hover:underline">Clear</button>
-                            </div>
-                            <ul role="listbox" className="space-y-0.5">
-                              {recent.map((term, i) => (
-                                <li key={`recent-${term}`} role="option" aria-selected={activeIndex === i}>
-                                  <div className={`w-full flex items-center justify-between px-2.5 py-2 hover:bg-[var(--bg-subtle)] text-[var(--text-main)] transition-colors group rounded-lg ${activeIndex === i ? 'bg-[var(--bg-subtle)]' : ''}`}>
-                                    <button type="button" onClick={() => commitSearch(term)} className="flex items-center gap-3 flex-1 text-left">
-                                      <Clock className="w-4 h-4 text-[var(--text-faint)] shrink-0" />
-                                      <span className="text-[13px] font-medium text-[var(--text-main)] group-hover:text-[#0082CA] truncate transition-colors">{term}</span>
-                                    </button>
-                                    <button type="button" onClick={(e) => { e.stopPropagation(); removeRecent(term); }} className="text-[var(--text-faint)] hover:text-red-500 p-1 rounded-full hover:bg-red-500/10">
-                                      <LogOut className="w-3 h-3" />
-                                    </button>
-                                  </div>
-                                </li>
-                              ))}
-                            </ul>
-                          </div>
-                        )}
-
-                        {popular.length > 0 && (
-                          <div>
-                            <div className="flex items-center gap-1.5 mb-1.5 px-2.5 pt-2">
-                              <TrendingUp className="w-3.5 h-3.5 text-[var(--text-faint)]" />
-                              <h4 className="text-[11px] font-bold text-[var(--text-faint)] uppercase tracking-widest">Trending Searches</h4>
-                            </div>
-                            <ul id="search-listbox" role="listbox" className="space-y-0.5">
-                              {popular.map((term, i) => {
-                                const idx = recent.length + i;
-                                return (
-                                  <li key={`popular-${term.term}`} role="option" aria-selected={activeIndex === idx} id={`search-opt-${idx}`}>
-                                    <button
-                                      type="button"
-                                      onClick={() => commitSearch(term.term)}
-                                      className={`w-full text-left px-2.5 py-2 hover:bg-[var(--bg-subtle)] text-[var(--text-main)] flex items-center gap-3 transition-colors cursor-pointer group rounded-lg ${activeIndex === idx ? 'bg-[var(--bg-subtle)]' : ''}`}
-                                    >
-                                      <TrendingUp className="w-4 h-4 text-[var(--text-faint)] shrink-0" />
-                                      <span className="text-[13px] font-medium text-[var(--text-main)] group-hover:text-[#0082CA] truncate transition-colors">{term.term}</span>
-                                    </button>
-                                  </li>
-                                );
-                              })}
-                            </ul>
-                          </div>
+                          <button
+                            type="button"
+                            onClick={clearRecent}
+                            className="block w-full text-left px-4 py-2.5 mt-1 border-t border-[var(--border)] text-[13px] font-medium text-[var(--text-muted)] hover:text-[#0082CA] hover:bg-[var(--bg-subtle)] transition-colors cursor-pointer"
+                          >
+                            Clear all recent
+                          </button>
                         )}
                       </div>
                     ) : (
-                      <div className="p-1.5">
+                      <div>
                         {isSearching && flatSuggestions.length === 0 ? (
-                           <div className="p-4 text-center text-[13px] font-medium text-[var(--text-faint)]">Searching...</div>
+                          <div className="px-4 py-4 text-center text-[13px] text-[var(--text-faint)]">Searching...</div>
                         ) : flatSuggestions.length === 0 ? (
-                           <div className="p-4 text-center text-[13px] font-medium text-[var(--text-faint)]">
-                             No results found for &quot;{searchQuery}&quot;
-                           </div>
+                          <div className="px-4 py-4 text-center text-[13px] text-[var(--text-faint)]">
+                            No results found for &quot;{searchQuery}&quot;
+                          </div>
                         ) : (
-                           <div className="mb-1">
-                             <ul id="search-listbox" role="listbox" className="space-y-0.5">
-                               {flatSuggestions.map((item, i) => (
-                                 <li key={`${item.type}-${item.term || item.slug}`} role="option" aria-selected={activeIndex === i} id={`search-opt-${i}`}>
-                                   <button
-                                     type="button"
-                                     onClick={() => goTo(item)}
-                                     className={`w-full text-left px-2.5 py-2 hover:bg-[var(--bg-subtle)] flex items-center gap-3 transition-colors cursor-pointer group rounded-lg ${activeIndex === i ? 'bg-[var(--bg-subtle)]' : ''}`}
-                                   >
-                                     <div className="flex items-center justify-center w-8 h-8 rounded-md bg-[var(--hover)] shrink-0">
-                                       {item.type === 'product' ? (
-                                          <Package className="w-4 h-4 text-[var(--text-muted)]" />
-                                       ) : item.type === 'category' ? (
-                                          <Grid className="w-4 h-4 text-[var(--text-muted)]" />
-                                       ) : (
-                                          <Search className="w-4 h-4 text-[var(--text-muted)]" />
-                                       )}
-                                     </div>
-                                     <div className="flex-1 min-w-0">
-                                       <div className="text-[13px] font-bold text-[var(--text-main)] group-hover:text-[#0082CA] truncate transition-colors">
-                                         {item.name || item.term}
-                                       </div>
-                                       {item.type === 'product' && (
-                                         <div className="text-[11px] text-[var(--text-muted)] font-medium">Starting from ₹{item.startingPrice}</div>
-                                       )}
-                                       {item.type === 'category' && (
-                                         <div className="text-[11px] text-[var(--text-muted)] font-medium">Category</div>
-                                       )}
-                                     </div>
-                                   </button>
-                                 </li>
-                               ))}
-                             </ul>
-                             
-                             <button
-                               type="button"
-                               onClick={() => {
-                                 router.push(`/products?search=${encodeURIComponent(searchQuery.trim())}`);
-                                 setIsSearchFocused(false);
-                               }}
-                               className="w-full mt-2 text-center text-[12px] font-bold text-[#0082CA] hover:bg-[#0082CA]/5 py-2 rounded-lg transition-colors"
-                             >
-                               View all results for “{searchQuery}”
-                             </button>
-                           </div>
+                          <>
+                            <p className="px-4 pt-2.5 pb-1 text-[12px] text-[var(--text-faint)]">
+                              Suggested searches
+                            </p>
+                            <ul id="search-listbox" role="listbox">
+                              {flatSuggestions.map((item, i) => (
+                                <li
+                                  key={`${item.type}-${item.slug || item.term}`}
+                                  role="option"
+                                  aria-selected={activeIndex === i}
+                                  id={`search-opt-${i}`}
+                                >
+                                  <button
+                                    type="button"
+                                    onClick={() => goTo(item)}
+                                    className={`block w-full text-left px-4 py-2.5 transition-colors cursor-pointer ${
+                                      activeIndex === i ? 'bg-[var(--bg-subtle)]' : 'hover:bg-[var(--bg-subtle)]'
+                                    }`}
+                                  >
+                                    <span className="block text-[14px] text-[var(--text-main)] truncate">
+                                      {item.name || item.term}
+                                    </span>
+                                    {item.type === 'product' && item.startingPrice ? (
+                                      <span className="block text-[11px] text-[var(--text-faint)] mt-0.5">
+                                        from ₹{item.startingPrice}
+                                      </span>
+                                    ) : null}
+                                  </button>
+                                </li>
+                              ))}
+                            </ul>
+
+                            <button
+                              type="button"
+                              onClick={() => commitSearch(searchQuery)}
+                              className="block w-full text-left px-4 py-2.5 mt-1 border-t border-[var(--border)] text-[13px] font-semibold text-[#0082CA] hover:bg-[var(--bg-subtle)] transition-colors cursor-pointer"
+                            >
+                              View all results for &quot;{searchQuery.trim()}&quot;
+                            </button>
+                          </>
                         )}
                       </div>
                     )}
@@ -777,8 +780,18 @@ export default function Header() {
                 value={searchQuery}
                 onChange={(e) => setSearchQuery(e.target.value)}
                 placeholder={t('header.searchPlaceholder')}
-                className="w-full pl-9 pr-16 py-2.5 bg-[var(--bg-card)] border border-[var(--border-strong)] rounded text-sm text-[var(--text-main)] focus:outline-none focus:border-[#0082CA]"
+                className="w-full pl-9 pr-20 py-2.5 bg-[var(--bg-card)] border border-[var(--border-strong)] rounded text-sm text-[var(--text-main)] focus:outline-none focus:border-[#0082CA]"
               />
+              {searchQuery && (
+                <button
+                  type="button"
+                  onClick={() => setSearchQuery('')}
+                  className="absolute right-12 w-6 h-6 flex items-center justify-center rounded-full text-[var(--text-faint)] hover:bg-[var(--hover)]"
+                  aria-label="Clear search"
+                >
+                  <X className="w-3.5 h-3.5" />
+                </button>
+              )}
               <button
                 type="submit"
                 className="absolute right-1 px-3 py-1.5 bg-[#0082CA] text-white text-xs font-semibold rounded"
