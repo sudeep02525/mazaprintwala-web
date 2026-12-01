@@ -17,6 +17,7 @@ import Breadcrumbs from '@/components/ui/Breadcrumbs.jsx';
 import ProductCard from '@/components/products/ProductCard.jsx';
 import Skeleton from '@/components/ui/Skeleton.jsx';
 import PageSkeleton from '@/components/ui/PageSkeleton.jsx';
+import Pagination from '@/components/ui/Pagination.jsx';
 import { FILTER_GROUPS, checkProductFilterMatch, getFilterLabel } from '@/utils/productFilters.js';
 // removed categoryData import
 import { useTranslations, useLocale } from 'next-intl';
@@ -623,6 +624,14 @@ export function CategoryContent({ subSlug }) {
                     ))}
                   </AnimatePresence>
                 </motion.div>
+              )}
+
+              {!prodLoading && (
+                <Pagination
+                  currentPage={currentPage}
+                  totalPages={totalPages}
+                  onPageChange={setCurrentPage}
+                />
               )}
 
             </div>

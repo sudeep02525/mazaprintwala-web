@@ -16,6 +16,7 @@ import axiosInstance from '@/services/axiosInstance.js';
 import Breadcrumbs from '@/components/ui/Breadcrumbs.jsx';
 import ProductCard from '@/components/products/ProductCard.jsx';
 import Skeleton from '@/components/ui/Skeleton.jsx';
+import Pagination from '@/components/ui/Pagination.jsx';
 import { FILTER_GROUPS, checkProductFilterMatch, getFilterLabel } from '@/utils/productFilters.js';
 
 // ---- QUICK VIEW MODAL COMPONENT ----
@@ -545,38 +546,13 @@ export function CatalogueContent() {
             )}
 
             {/* Pagination */}
-            {!prodLoading && totalPages > 1 && (
-              <div className="mt-12 flex items-center justify-center gap-2">
-                <button 
-                  onClick={() => {
-                    document.getElementById('explore-categories-scroll'); // just a dummy to ensure block works
-                    window.scrollTo({ top: 0, behavior: 'smooth' });
-                    setCurrentPage(prev => Math.max(prev - 1, 1));
-                  }}
-                  disabled={currentPage === 1}
-                  className="w-10 h-10 rounded-lg border border-[var(--border)] flex items-center justify-center text-[var(--text-faint)] hover:border-[#0082CA] hover:text-[#0082CA] transition-colors disabled:opacity-50 disabled:cursor-not-allowed"
-                >&larr;</button>
-                
-                {Array.from({ length: totalPages }).map((_, i) => (
-                  <button 
-                    key={i} 
-                    onClick={() => {
-                      window.scrollTo({ top: 0, behavior: 'smooth' });
-                      setCurrentPage(i + 1);
-                    }}
-                    className={`w-10 h-10 rounded-lg flex items-center justify-center font-bold transition-colors ${currentPage === i + 1 ? 'bg-[#0082CA] text-white shadow-sm' : 'border border-[var(--border)] text-[var(--text-faint)] hover:border-[#0082CA] hover:text-[#0082CA]'}`}
-                  >{i + 1}</button>
-                ))}
-                
-                <button 
-                  onClick={() => {
-                    window.scrollTo({ top: 0, behavior: 'smooth' });
-                    setCurrentPage(prev => Math.min(prev + 1, totalPages));
-                  }}
-                  disabled={currentPage === totalPages}
-                  className="w-10 h-10 rounded-lg border border-[var(--border)] flex items-center justify-center text-[var(--text-faint)] hover:border-[#0082CA] hover:text-[#0082CA] transition-colors disabled:opacity-50 disabled:cursor-not-allowed"
-                >&rarr;</button>
-              </div>
+            {!prodLoading && (
+              <Pagination
+                currentPage={currentPage}
+                totalPages={totalPages}
+                onPageChange={setCurrentPage}
+                className="mt-12"
+              />
             )}
 
           </div>
