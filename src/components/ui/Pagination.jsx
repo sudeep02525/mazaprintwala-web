@@ -18,14 +18,18 @@ export default function Pagination({
   const goTo = (page) => {
     const next = Math.max(1, Math.min(page, totalPages));
     if (next === currentPage) return;
-    if (scrollToTop && typeof window !== 'undefined') {
-      window.scrollTo({ top: 0, behavior: 'smooth' });
-    }
     onPageChange(next);
+    if (scrollToTop && typeof window !== 'undefined') {
+      // Wait for React to commit the new page height before resetting scroll,
+      // otherwise a shorter Page 2 interrupts smooth scrolling mid-flight.
+      requestAnimationFrame(() => {
+        window.scrollTo({ top: 0, behavior: 'auto' });
+      });
+    }
   };
 
   return (
-    <nav aria-label="Pagination" className={`mt-10 flex items-center justify-center gap-2 flex-wrap ${className}`}>
+    <nav aria-label="Pagination" className={`flex items-center justify-center gap-2 flex-wrap ${className || 'mt-10'}`}>
       <button
         type="button"
         aria-label="Previous page"

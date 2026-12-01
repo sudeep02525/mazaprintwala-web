@@ -448,7 +448,7 @@ export function CategoryContent({ subSlug }) {
             )}
           </div>
 
-          <div className="flex flex-col lg:flex-row gap-8 items-start">
+          <div className="flex flex-col lg:flex-row gap-8 items-stretch">
             
             {/* DESKTOP SIDEBAR: Permanent left column on desktop (≥1024px), zero layout shift */}
             <aside className="hidden lg:block w-72 shrink-0 space-y-6">
@@ -473,7 +473,7 @@ export function CategoryContent({ subSlug }) {
             </aside>
 
             {/* RIGHT SIDE: PRODUCTS */}
-            <div className="flex-1 min-w-0">
+            <div className="flex-1 min-w-0 flex flex-col">
               {/* Products Toolbar */}
               <div className="flex flex-col sm:flex-row items-start sm:items-center justify-between gap-4 mb-6 pb-4 border-b border-[var(--border)]">
                 <div>
@@ -481,7 +481,7 @@ export function CategoryContent({ subSlug }) {
                     {activeCatObj ? (t.has(`categories.${activeCatObj.slug}`) ? t(`categories.${activeCatObj.slug}`) : activeCatObj.name) : 'Products'}
                   </h2>
                   <p className="text-xs text-[var(--text-muted)] mt-1 font-medium">
-                    Showing {filteredAndSortedProducts.length} items
+                    Showing {filteredAndSortedProducts.length} items{totalPages > 1 ? ` · Page ${currentPage} of ${totalPages}` : ''}
                   </p>
                 </div>
 
@@ -577,53 +577,45 @@ export function CategoryContent({ subSlug }) {
                   </Link>
                 </div>
               ) : (
-                <motion.div 
-                  layout
-                  initial={{ opacity: 0 }} animate={{ opacity: 1 }} transition={{ duration: 0.5 }}
+                <div
+                  key={`page-${currentPage}-${viewMode}`}
                   className={viewMode === 'grid' ? "grid grid-cols-2 sm:grid-cols-2 md:grid-cols-3 xl:grid-cols-4 gap-3 sm:gap-6" : "flex flex-col gap-4"}
                 >
-                  <AnimatePresence mode="popLayout">
-                    {paginatedProducts.map((prod, index) => (
-                      <motion.div
-                        key={prod._id || prod.slug}
-                        initial={{ opacity: 0, y: 20 }} animate={{ opacity: 1, y: 0 }} exit={{ opacity: 0, scale: 0.9 }} transition={{ duration: 0.3, delay: index * 0.05 }}
-                        layout className="h-full"
-                      >
-                        {viewMode === 'grid' ? (
-                          <div className="relative group h-full">
-                            <ProductCard product={prod} />
+                  {paginatedProducts.map((prod) => (
+                    <div key={prod._id || prod.slug} className="h-full">
+                      {viewMode === 'grid' ? (
+                        <div className="relative group h-full">
+                          <ProductCard product={prod} />
+                        </div>
+                      ) : (
+                        <div className="bg-[var(--bg-card)] p-4 rounded-lg border border-[var(--border)] shadow-sm hover:shadow-md transition-all flex flex-col sm:flex-row gap-6 group h-full">
+                          <div className="w-full sm:w-48 aspect-[4/3] rounded-lg overflow-hidden shrink-0 relative">
+                            <img src={getImageUrl(prod.images?.[0]) || '/placeholder-product.svg'} className="w-full h-full object-cover group-hover:scale-110 transition-transform duration-500" alt={prod.name} />
                           </div>
-                        ) : (
-                          <div className="bg-[var(--bg-card)] p-4 rounded-lg border border-[var(--border)] shadow-sm hover:shadow-md transition-all flex flex-col sm:flex-row gap-6 group h-full">
-                            <div className="w-full sm:w-48 aspect-[4/3] rounded-lg overflow-hidden shrink-0 relative">
-                              <img src={getImageUrl(prod.images?.[0]) || '/placeholder-product.svg'} className="w-full h-full object-cover group-hover:scale-110 transition-transform duration-500" alt={prod.name} />
-                            </div>
-                            <div className="flex-1 flex flex-col py-2">
-                              <div className="flex justify-between items-start mb-2">
-                                <div>
-                                  <h3 className="text-lg font-extrabold text-[var(--text-main)] group-hover:text-[#0082CA] transition-colors"><Link href={productUrl(prod, selectedCategorySlug)}>{prod.name}</Link></h3>
-                                  <p className="text-xs font-bold text-emerald-600 mt-1 uppercase tracking-wider">{t('product.fastDispatch')}</p>
-                                </div>
-                                <div className="text-right">
-                                  <span className="text-xl font-black text-[#0082CA]">₹{prod.basePrice}</span>
-                                </div>
+                          <div className="flex-1 flex flex-col py-2">
+                            <div className="flex justify-between items-start mb-2">
+                              <div>
+                                <h3 className="text-lg font-extrabold text-[var(--text-main)] group-hover:text-[#0082CA] transition-colors"><Link href={productUrl(prod, selectedCategorySlug)}>{prod.name}</Link></h3>
+                                <p className="text-xs font-bold text-emerald-600 mt-1 uppercase tracking-wider">{t('product.fastDispatch')}</p>
                               </div>
-                              <p className="text-sm text-[var(--text-muted)] font-medium line-clamp-2 mb-6">{prod.description || 'Premium quality print material offering exceptional durability and professional finish.'}</p>
-                              <div className="mt-auto flex items-center gap-3">
-                                <Link href={productUrl(prod, selectedCategorySlug)} className="flex-1">
-                                  <button className="w-full bg-[#0082CA] hover:bg-[#0068A2] text-white px-6 py-2.5 rounded-lg font-bold text-sm transition-colors flex items-center justify-center gap-2">
-                                    <ShoppingCart className="w-4 h-4" /> {t('common.customize')}
-                                  </button>
-                                </Link>
-                                
+                              <div className="text-right">
+                                <span className="text-xl font-black text-[#0082CA]">₹{prod.basePrice}</span>
                               </div>
                             </div>
+                            <p className="text-sm text-[var(--text-muted)] font-medium line-clamp-2 mb-6">{prod.description || 'Premium quality print material offering exceptional durability and professional finish.'}</p>
+                            <div className="mt-auto flex items-center gap-3">
+                              <Link href={productUrl(prod, selectedCategorySlug)} className="flex-1">
+                                <button className="w-full bg-[#0082CA] hover:bg-[#0068A2] text-white px-6 py-2.5 rounded-lg font-bold text-sm transition-colors flex items-center justify-center gap-2">
+                                  <ShoppingCart className="w-4 h-4" /> {t('common.customize')}
+                                </button>
+                              </Link>
+                            </div>
                           </div>
-                        )}
-                      </motion.div>
-                    ))}
-                  </AnimatePresence>
-                </motion.div>
+                        </div>
+                      )}
+                    </div>
+                  ))}
+                </div>
               )}
 
               {!prodLoading && (
@@ -631,6 +623,7 @@ export function CategoryContent({ subSlug }) {
                   currentPage={currentPage}
                   totalPages={totalPages}
                   onPageChange={setCurrentPage}
+                  className="mt-auto pt-10"
                 />
               )}
 
