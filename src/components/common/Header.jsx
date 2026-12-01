@@ -106,6 +106,16 @@ export default function Header() {
 
   const activeSuggestions = searchQuery.trim() ? flatSuggestions : emptySuggestions;
 
+  const pickSuggestionLabel = (item) => {
+    if (!item) return '';
+    if (locale === 'hi' && item.name_hi) return item.name_hi;
+    if (locale === 'mr' && item.name_mr) return item.name_mr;
+    if (item.type === 'category' && item.slug && t.has(`categories.${item.slug}`)) {
+      return t(`categories.${item.slug}`);
+    }
+    return item.name || item.term || '';
+  };
+
   const commitSearch = (term) => {
     const t = (term || '').trim();
     if (!t) return;
@@ -118,7 +128,7 @@ export default function Header() {
   };
 
   const goTo = (item) => {
-    const term = (item.name || item.term || '').trim();
+    const term = pickSuggestionLabel(item).trim();
     if (term) {
       commitSearch(term);
       return;
@@ -373,7 +383,7 @@ export default function Header() {
                     {!searchQuery.trim() ? (
                       <div>
                         <p className="px-4 pt-2.5 pb-1 text-[12px] text-[var(--text-faint)]">
-                          {recent.length > 0 ? 'Recent searches' : 'Suggested searches'}
+                          {recent.length > 0 ? t('header.recentSearches') : t('header.suggestedSearches')}
                         </p>
                         <ul id="search-listbox" role="listbox">
                           {emptySuggestions.map((item, i) => (
@@ -391,7 +401,7 @@ export default function Header() {
                                 }`}
                               >
                                 <span className="block text-[14px] text-[var(--text-main)] truncate">
-                                  {item.term}
+                                  {pickSuggestionLabel(item)}
                                 </span>
                               </button>
                             </li>
@@ -403,22 +413,22 @@ export default function Header() {
                             onClick={clearRecent}
                             className="block w-full text-left px-4 py-2.5 mt-1 border-t border-[var(--border)] text-[13px] font-medium text-[var(--text-muted)] hover:text-[#0082CA] hover:bg-[var(--bg-subtle)] transition-colors cursor-pointer"
                           >
-                            Clear all recent
+                            {t('header.clearAllRecent')}
                           </button>
                         )}
                       </div>
                     ) : (
                       <div>
                         {isSearching && flatSuggestions.length === 0 ? (
-                          <div className="px-4 py-4 text-center text-[13px] text-[var(--text-faint)]">Searching...</div>
+                          <div className="px-4 py-4 text-center text-[13px] text-[var(--text-faint)]">{t('header.searching')}</div>
                         ) : flatSuggestions.length === 0 ? (
                           <div className="px-4 py-4 text-center text-[13px] text-[var(--text-faint)]">
-                            No results found for &quot;{searchQuery}&quot;
+                            {t('header.noResults')} &quot;{searchQuery}&quot;
                           </div>
                         ) : (
                           <>
                             <p className="px-4 pt-2.5 pb-1 text-[12px] text-[var(--text-faint)]">
-                              Suggested searches
+                              {t('header.suggestedSearches')}
                             </p>
                             <ul id="search-listbox" role="listbox">
                               {flatSuggestions.map((item, i) => (
@@ -438,7 +448,7 @@ export default function Header() {
                                     {/* A suggestion is a search term, not a product card:
                                         no price, no second line. */}
                                     <span className="block text-[14px] text-[var(--text-main)] truncate">
-                                      {item.name || item.term}
+                                      {pickSuggestionLabel(item)}
                                     </span>
                                   </button>
                                 </li>
@@ -450,7 +460,7 @@ export default function Header() {
                               onClick={() => commitSearch(searchQuery)}
                               className="block w-full text-left px-4 py-2.5 mt-1 border-t border-[var(--border)] text-[13px] font-semibold text-[#0082CA] hover:bg-[var(--bg-subtle)] transition-colors cursor-pointer"
                             >
-                              View all results for &quot;{searchQuery.trim()}&quot;
+                              {t('header.viewAllResults')} &quot;{searchQuery.trim()}&quot;
                             </button>
                           </>
                         )}

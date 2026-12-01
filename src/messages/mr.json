@@ -16,7 +16,13 @@
     "appearance": "दिसणे",
     "themeLight": "लाइट",
     "themeDark": "डार्क",
-    "themeSystem": "सिस्टम"
+    "themeSystem": "सिस्टम",
+    "suggestedSearches": "सुचवलेले शोध",
+    "recentSearches": "अलीकडील शोध",
+    "clearAllRecent": "सर्व अलीकडील शोध पुसा",
+    "searching": "शोधत आहे...",
+    "noResults": "कोणतेही परिणाम आढळले नाहीत:",
+    "viewAllResults": "सर्व परिणाम पहा:"
   },
   "hero": {
     "heading1": "आमच्या कस्टमाईज्ड प्रिंट्ससह परिपूर्ण डिझाइन तयार करा.",

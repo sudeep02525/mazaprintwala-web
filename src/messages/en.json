@@ -16,7 +16,13 @@
     "appearance": "Appearance",
     "themeLight": "Light",
     "themeDark": "Dark",
-    "themeSystem": "System"
+    "themeSystem": "System",
+    "suggestedSearches": "Suggested searches",
+    "recentSearches": "Recent searches",
+    "clearAllRecent": "Clear all recent",
+    "searching": "Searching...",
+    "noResults": "No results found for",
+    "viewAllResults": "View all results for"
   },
   "hero": {
     "heading1": "Design the perfect piece with our customized prints.",
