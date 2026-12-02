@@ -21,15 +21,11 @@ import {
   Phone,
   Mail,
   ShieldCheck,
-  Check,
   Eye,
   EyeOff,
   ArrowRight,
   LogOut,
   Settings,
-  Sun,
-  Moon,
-  Monitor,
 } from 'lucide-react';
 
 const VALID_TABS = new Set(['profile', 'addresses', 'security', 'settings']);
@@ -266,24 +262,24 @@ export default function AccountPage() {
   }
 
   return (
-    <div className="min-h-screen bg-[var(--bg-subtle)] py-10 font-sans">
+    <div className="min-h-screen bg-[var(--bg-subtle)] py-6 sm:py-10 font-sans">
       <div className="max-w-6xl mx-auto px-4 sm:px-6 lg:px-8">
         
         {/* Page Header */}
-        <div className="bg-[var(--bg-card)] rounded-2xl p-6 sm:p-8 border border-[var(--border)] shadow-xs mb-8 flex flex-col sm:flex-row sm:items-center justify-between gap-4">
-          <div className="flex items-center gap-4">
-            <div className="w-16 h-16 rounded-2xl bg-gradient-to-tr from-[#0082CA] to-sky-400 text-white font-extrabold text-2xl flex items-center justify-center shadow-md">
+        <div className="bg-[var(--bg-card)] rounded-2xl p-5 sm:p-8 border border-[var(--border)] shadow-xs mb-6 sm:mb-8 flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+          <div className="flex items-center gap-3.5 sm:gap-4 min-w-0">
+            <div className="w-14 h-14 sm:w-16 sm:h-16 rounded-2xl bg-gradient-to-tr from-[#0082CA] to-sky-400 text-white font-extrabold text-xl sm:text-2xl flex items-center justify-center shadow-md shrink-0">
               {user?.name ? user.name[0].toUpperCase() : 'U'}
             </div>
-            <div>
-              <h1 className="text-2xl font-black text-[var(--text-main)]">{user?.name || 'My Account'}</h1>
-              <p className="text-sm text-[var(--text-muted)] mt-0.5">{user?.email}</p>
-              <div className="flex items-center gap-2 mt-2">
-                <span className="text-[11px] font-bold px-2 py-0.5 rounded-full bg-emerald-500/10 text-emerald-400 border border-emerald-500/20 border border-emerald-200 inline-flex items-center gap-1">
+            <div className="min-w-0">
+              <h1 className="text-xl sm:text-2xl font-black text-[var(--text-main)] truncate">{user?.name || 'My Account'}</h1>
+              <p className="text-xs sm:text-sm text-[var(--text-muted)] mt-0.5 truncate">{user?.email}</p>
+              <div className="flex flex-wrap items-center gap-2 mt-2">
+                <span className="text-[11px] font-bold px-2 py-0.5 rounded-full bg-emerald-500/10 text-emerald-500 border border-emerald-500/20 inline-flex items-center gap-1 whitespace-nowrap">
                   <ShieldCheck className="w-3 h-3" /> Verified Member
                 </span>
                 {user?.companyName && (
-                  <span className="text-[11px] font-semibold text-[var(--text-muted)]">
+                  <span className="text-[11px] font-semibold text-[var(--text-muted)] truncate">
                     &bull; {user.companyName}
                   </span>
                 )}
@@ -291,10 +287,10 @@ export default function AccountPage() {
             </div>
           </div>
 
-          <div className="flex items-center gap-3">
+          <div className="flex items-center gap-2.5 sm:gap-3 shrink-0">
             <Link
               href="/orders"
-              className="py-2.5 px-4 rounded-xl bg-sky-50 text-[#0082CA] hover:bg-sky-100 font-bold text-xs sm:text-sm flex items-center gap-2 transition-colors"
+              className="py-2.5 px-4 rounded-xl bg-sky-500/10 text-[#0082CA] hover:bg-sky-500/15 font-bold text-xs sm:text-sm flex items-center gap-2 transition-colors whitespace-nowrap"
             >
               <Package className="w-4 h-4" />
               <span>My Orders</span>
@@ -302,23 +298,23 @@ export default function AccountPage() {
             <button
               type="button"
               onClick={logout}
-              className="py-2.5 px-4 rounded-xl border border-[var(--border)] text-[var(--text-muted)] hover:text-red-600 hover:bg-red-500/10 font-bold text-xs sm:text-sm flex items-center gap-2 transition-colors cursor-pointer"
+              className="py-2.5 px-4 rounded-xl border border-[var(--border)] text-[var(--text-muted)] hover:text-red-600 hover:bg-red-500/10 font-bold text-xs sm:text-sm flex items-center gap-2 transition-colors cursor-pointer whitespace-nowrap"
             >
               <LogOut className="w-4 h-4" />
-              <span className="hidden sm:inline">Sign Out</span>
+              <span>Sign Out</span>
             </button>
           </div>
         </div>
 
         {/* Account Tabs & Content Grid */}
-        <div className="grid grid-cols-1 lg:grid-cols-4 gap-8">
+        <div className="grid grid-cols-1 lg:grid-cols-4 gap-5 lg:gap-8">
           
-          {/* Navigation Sidebar */}
-          <div className="lg:col-span-1 space-y-2">
+          {/* Navigation Sidebar (horizontal scroll strip on mobile, vertical stack on desktop) */}
+          <div className="lg:col-span-1 flex lg:flex-col gap-2 overflow-x-auto pb-1 lg:pb-0">
             <button
               type="button"
               onClick={() => selectTab('profile')}
-              className={`w-full flex items-center gap-3 px-4 py-3 rounded-xl font-bold text-sm text-left transition-all cursor-pointer ${
+              className={`shrink-0 lg:w-full flex items-center gap-2.5 lg:gap-3 px-3.5 py-2.5 lg:px-4 lg:py-3 rounded-xl font-bold text-xs sm:text-sm text-left transition-all cursor-pointer whitespace-nowrap ${
                 activeTab === 'profile'
                   ? 'bg-[#0082CA] text-white shadow-sm'
                   : 'bg-[var(--bg-card)] text-[var(--text-main)] hover:bg-[var(--hover)] border border-[var(--border)]'
@@ -331,14 +327,14 @@ export default function AccountPage() {
             <button
               type="button"
               onClick={() => selectTab('addresses')}
-              className={`w-full flex items-center gap-3 px-4 py-3 rounded-xl font-bold text-sm text-left transition-all cursor-pointer ${
+              className={`shrink-0 lg:w-full flex items-center gap-2.5 lg:gap-3 px-3.5 py-2.5 lg:px-4 lg:py-3 rounded-xl font-bold text-xs sm:text-sm text-left transition-all cursor-pointer whitespace-nowrap ${
                 activeTab === 'addresses'
                   ? 'bg-[#0082CA] text-white shadow-sm'
                   : 'bg-[var(--bg-card)] text-[var(--text-main)] hover:bg-[var(--hover)] border border-[var(--border)]'
               }`}
             >
               <MapPin className="w-4 h-4 shrink-0" />
-              <div className="flex-1 flex items-center justify-between">
+              <div className="flex-1 flex items-center justify-between gap-2">
                 <span>Address Book</span>
                 <span className={`text-[11px] px-2 py-0.5 rounded-full font-bold ${
                   activeTab === 'addresses' ? 'bg-white/20 text-white' : 'bg-[var(--hover)] text-[var(--text-muted)]'
@@ -351,7 +347,7 @@ export default function AccountPage() {
             <button
               type="button"
               onClick={() => selectTab('security')}
-              className={`w-full flex items-center gap-3 px-4 py-3 rounded-xl font-bold text-sm text-left transition-all cursor-pointer ${
+              className={`shrink-0 lg:w-full flex items-center gap-2.5 lg:gap-3 px-3.5 py-2.5 lg:px-4 lg:py-3 rounded-xl font-bold text-xs sm:text-sm text-left transition-all cursor-pointer whitespace-nowrap ${
                 activeTab === 'security'
                   ? 'bg-[#0082CA] text-white shadow-sm'
                   : 'bg-[var(--bg-card)] text-[var(--text-main)] hover:bg-[var(--hover)] border border-[var(--border)]'
@@ -364,7 +360,7 @@ export default function AccountPage() {
             <button
               type="button"
               onClick={() => selectTab('settings')}
-              className={`w-full flex items-center gap-3 px-4 py-3 rounded-xl font-bold text-sm text-left transition-all cursor-pointer ${
+              className={`shrink-0 lg:w-full flex items-center gap-2.5 lg:gap-3 px-3.5 py-2.5 lg:px-4 lg:py-3 rounded-xl font-bold text-xs sm:text-sm text-left transition-all cursor-pointer whitespace-nowrap ${
                 activeTab === 'settings'
                   ? 'bg-[#0082CA] text-white shadow-sm'
                   : 'bg-[var(--bg-card)] text-[var(--text-main)] hover:bg-[var(--hover)] border border-[var(--border)]'
@@ -376,11 +372,11 @@ export default function AccountPage() {
 
             <Link
               href="/orders"
-              className="w-full flex items-center gap-3 px-4 py-3 rounded-xl font-bold text-sm text-[var(--text-main)] bg-[var(--bg-card)] hover:bg-[var(--hover)] border border-[var(--border)] transition-colors"
+              className="shrink-0 lg:w-full flex items-center gap-2.5 lg:gap-3 px-3.5 py-2.5 lg:px-4 lg:py-3 rounded-xl font-bold text-xs sm:text-sm text-[var(--text-main)] bg-[var(--bg-card)] hover:bg-[var(--hover)] border border-[var(--border)] transition-colors whitespace-nowrap"
             >
               <Package className="w-4 h-4 shrink-0" />
               <span>Order History</span>
-              <ArrowRight className="w-3.5 h-3.5 ml-auto text-[var(--text-faint)]" />
+              <ArrowRight className="w-3.5 h-3.5 hidden lg:block ml-auto text-[var(--text-faint)]" />
             </Link>
           </div>
 
@@ -736,93 +732,125 @@ export default function AccountPage() {
             )}
 
             {/* TAB 4: Settings (Theme / Appearance) */}
-            {activeTab === 'settings' && (
-              <div className="bg-[var(--bg-card)] rounded-2xl border border-[var(--border)] p-6 sm:p-8 shadow-xs space-y-6">
-                <div className="border-b border-[var(--border)] pb-4">
-                  <h2 className="text-lg font-bold text-[var(--text-main)]">Account Settings</h2>
-                  <p className="text-xs text-[var(--text-muted)] mt-0.5">
-                    Manage your display theme and storefront preferences
-                  </p>
-                </div>
+            {activeTab === 'settings' && (() => {
+              const themeOptions = [
+                {
+                  id: 'light',
+                  label: t.has('header.themeLight') ? t('header.themeLight') : 'Light',
+                  desc: 'Bright and crisp daylight view',
+                },
+                {
+                  id: 'dark',
+                  label: t.has('header.themeDark') ? t('header.themeDark') : 'Dark',
+                  desc: 'Comfortable in low-light rooms',
+                },
+                {
+                  id: 'system',
+                  label: t.has('header.themeSystem') ? t('header.themeSystem') : 'System',
+                  desc: 'Follow your OS appearance',
+                },
+              ];
+              const activeIndex = Math.max(
+                0,
+                themeOptions.findIndex((o) => o.id === theme)
+              );
 
-                <div className="space-y-3">
-                  <div className="flex items-center justify-between">
-                    <div>
-                      <h3 className="text-sm font-bold text-[var(--text-main)]">
-                        {t.has('header.appearance') ? t('header.appearance') : 'Appearance'}
-                      </h3>
-                      <p className="text-xs text-[var(--text-muted)] mt-0.5">
-                        Choose between Light mode, Dark mode, or your device setting
-                      </p>
-                    </div>
-                    <span className="text-[11px] font-semibold px-2.5 py-1 rounded-full bg-[var(--bg-subtle)] border border-[var(--border)] text-[var(--text-muted)]">
-                      {isDark ? 'Dark active' : 'Light active'}
-                    </span>
+              return (
+                <div className="bg-[var(--bg-card)] rounded-2xl border border-[var(--border)] p-5 sm:p-8 shadow-xs space-y-6">
+                  <div className="border-b border-[var(--border)] pb-4">
+                    <h2 className="text-lg font-bold text-[var(--text-main)]">Account Settings</h2>
+                    <p className="text-xs text-[var(--text-muted)] mt-0.5">
+                      Manage your display theme and storefront preferences
+                    </p>
                   </div>
 
-                  <div
-                    role="radiogroup"
-                    aria-label="Appearance Theme"
-                    className="grid grid-cols-1 sm:grid-cols-3 gap-3 pt-1"
-                  >
-                    {[
-                      {
-                        id: 'light',
-                        label: t.has('header.themeLight') ? t('header.themeLight') : 'Light',
-                        desc: 'Bright and crisp daylight view',
-                        icon: Sun,
-                      },
-                      {
-                        id: 'dark',
-                        label: t.has('header.themeDark') ? t('header.themeDark') : 'Dark',
-                        desc: 'Comfortable in low-light rooms',
-                        icon: Moon,
-                      },
-                      {
-                        id: 'system',
-                        label: t.has('header.themeSystem') ? t('header.themeSystem') : 'System',
-                        desc: 'Follow your OS appearance',
-                        icon: Monitor,
-                      },
-                    ].map((opt) => {
-                      const Icon = opt.icon;
-                      const isSelected = theme === opt.id;
-                      return (
-                        <button
-                          key={opt.id}
-                          type="button"
-                          role="radio"
-                          aria-checked={isSelected}
-                          onClick={() => setTheme(opt.id)}
-                          className={`p-4 rounded-xl border-2 text-left transition-all cursor-pointer flex items-start gap-3 ${
-                            isSelected
-                              ? 'border-[#0082CA] bg-[#0082CA]/10'
-                              : 'border-[var(--border)] bg-[var(--bg-subtle)] hover:border-[var(--border-strong)]'
+                  <div className="space-y-4">
+                    <div className="flex flex-wrap items-center justify-between gap-2.5">
+                      <div className="min-w-0">
+                        <h3 className="text-sm font-bold text-[var(--text-main)]">
+                          {t.has('header.appearance') ? t('header.appearance') : 'Appearance'}
+                        </h3>
+                        <p className="text-xs text-[var(--text-muted)] mt-0.5">
+                          Choose between Light mode, Dark mode, or your device setting
+                        </p>
+                      </div>
+                      <span className="shrink-0 whitespace-nowrap inline-flex items-center gap-1.5 text-[11px] font-semibold px-3 py-1 rounded-full bg-[var(--bg-subtle)] border border-[var(--border)] text-[var(--text-muted)]">
+                        <span
+                          aria-hidden="true"
+                          className={`w-2 h-2 rounded-full transition-colors duration-300 ${
+                            isDark ? 'bg-sky-400' : 'bg-amber-400'
                           }`}
-                        >
-                          <div
-                            className={`w-9 h-9 rounded-lg flex items-center justify-center shrink-0 ${
+                        />
+                        {isDark ? 'Dark active' : 'Light active'}
+                      </span>
+                    </div>
+
+                    <div
+                      role="radiogroup"
+                      aria-label="Appearance Theme"
+                      className="relative grid grid-cols-1 sm:grid-cols-3 gap-2.5 sm:gap-0 sm:p-1.5 sm:rounded-2xl sm:bg-[var(--bg-subtle)] sm:border sm:border-[var(--border)]"
+                    >
+                      {/* Smooth sliding indicator on tablet/desktop (Windows) */}
+                      <span
+                        aria-hidden="true"
+                        className="hidden sm:block pointer-events-none absolute top-1.5 bottom-1.5 left-1.5 rounded-xl bg-[var(--bg-card)] border-2 border-[#0082CA] shadow-sm transition-transform duration-300 ease-[cubic-bezier(0.22,1,0.36,1)]"
+                        style={{
+                          width: 'calc((100% - 0.75rem) / 3)',
+                          transform: `translateX(${activeIndex * 100}%)`,
+                        }}
+                      />
+
+                      {themeOptions.map((opt) => {
+                        const isSelected = theme === opt.id;
+                        return (
+                          <button
+                            key={opt.id}
+                            type="button"
+                            role="radio"
+                            aria-checked={isSelected}
+                            onClick={(e) => setTheme(opt.id, e)}
+                            className={`relative z-10 p-4 rounded-xl text-left transition-all duration-200 ease-out active:scale-[0.985] cursor-pointer flex items-center justify-between gap-3 ${
                               isSelected
-                                ? 'bg-[#0082CA] text-white'
-                                : 'bg-[var(--bg-card)] text-[var(--text-muted)] border border-[var(--border)]'
+                                ? 'max-sm:border-2 max-sm:border-[#0082CA] max-sm:bg-[#0082CA]/10 max-sm:shadow-xs'
+                                : 'max-sm:border-2 max-sm:border-[var(--border)] max-sm:bg-[var(--bg-subtle)] hover:bg-[var(--hover)]/60 sm:hover:bg-transparent'
                             }`}
                           >
-                            <Icon className="w-4 h-4" />
-                          </div>
-                          <div className="min-w-0 flex-1">
-                            <div className="flex items-center justify-between gap-2">
-                              <span className="text-sm font-bold text-[var(--text-main)]">{opt.label}</span>
-                              {isSelected && <Check className="w-4 h-4 text-[#0082CA] shrink-0" />}
+                            <div className="min-w-0">
+                              <span
+                                className={`block text-sm font-bold transition-colors duration-200 ${
+                                  isSelected ? 'text-[#0082CA]' : 'text-[var(--text-main)]'
+                                }`}
+                              >
+                                {opt.label}
+                              </span>
+                              <p className="text-[11px] text-[var(--text-muted)] mt-0.5 leading-snug">
+                                {opt.desc}
+                              </p>
                             </div>
-                            <p className="text-[11px] text-[var(--text-muted)] mt-0.5 leading-snug">{opt.desc}</p>
-                          </div>
-                        </button>
-                      );
-                    })}
+
+                            {/* Pure CSS animated radio dot (no SVG) */}
+                            <span
+                              aria-hidden="true"
+                              className={`w-4 h-4 rounded-full border-2 flex items-center justify-center shrink-0 transition-colors duration-200 ${
+                                isSelected
+                                  ? 'border-[#0082CA] bg-[#0082CA]'
+                                  : 'border-[var(--border-strong)] bg-transparent'
+                              }`}
+                            >
+                              <span
+                                className={`w-1.5 h-1.5 rounded-full bg-white transition-transform duration-300 ease-[cubic-bezier(0.22,1,0.36,1)] ${
+                                  isSelected ? 'scale-100' : 'scale-0'
+                                }`}
+                              />
+                            </span>
+                          </button>
+                        );
+                      })}
+                    </div>
                   </div>
                 </div>
-              </div>
-            )}
+              );
+            })()}
 
           </div>
         </div>
