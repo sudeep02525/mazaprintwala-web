@@ -2,7 +2,7 @@
 
 import React from 'react';
 import { Link } from '@/i18n/routing.js';
-import Image from 'next/image';
+import { getImageUrl } from '@/utils/getImageUrl.js';
 import { ShieldCheck, Star, Zap, CreditCard, Truck, CheckCircle2, Clock, Headphones } from 'lucide-react';
 import { useTranslations } from 'next-intl';
 import { motion } from 'framer-motion';
@@ -22,11 +22,40 @@ const HERO_BANNER_MAIN = 'https://res.cloudinary.com/kz2pddnr/image/upload/v1795
 const CORP_GIFTING_BANNER = 'https://res.cloudinary.com/kz2pddnr/image/upload/v1795262681/maaza-printwala/images/corp_gifting_banner.jpg';
 const VISITING_CARDS_BANNER = 'https://res.cloudinary.com/kz2pddnr/image/upload/v1795262734/maaza-printwala/images/visiting_cards_banner.jpg';
 
+const pick = (value, fallback) => (typeof value === 'string' && value.trim() ? value.trim() : fallback);
+
 export default function HeroBanner({ cmsHero, cmsTrust }) {
   const tHero = useTranslations('hero');
   const tTrust = useTranslations('trustStrip');
 
-  const activeCmsSlide = cmsHero?.slides?.find(s => s.image && s.title);
+  const slides = Array.isArray(cmsHero?.slides) ? cmsHero.slides : [];
+  const slide1 = slides[0] || {};
+  const slide2 = slides[1] || {};
+  const slide3 = slides[2] || {};
+
+  const leftBanner = {
+    image: getImageUrl(pick(slide1.image, HERO_BANNER_MAIN), 'f_auto,q_auto,w_1400,c_limit'),
+    title: pick(slide1.title, tHero('heading1')),
+    subtitle: pick(slide1.subtitle, tHero('subheading1')),
+    ctaText: pick(slide1.ctaText, tHero('explore')),
+    ctaLink: pick(slide1.ctaLink, '/products'),
+  };
+
+  const topRightBanner = {
+    image: getImageUrl(pick(slide2.image, CORP_GIFTING_BANNER), 'f_auto,q_auto,w_900,c_limit'),
+    title: pick(slide2.title, tHero('corpGifting')),
+    subtitle: pick(slide2.subtitle, tHero('corpDiscount')),
+    ctaText: pick(slide2.ctaText, tHero('explore')),
+    ctaLink: pick(slide2.ctaLink, '/products?search=corporate'),
+  };
+
+  const bottomRightBanner = {
+    image: getImageUrl(pick(slide3.image, VISITING_CARDS_BANNER), 'f_auto,q_auto,w_900,c_limit'),
+    title: pick(slide3.title, tHero('visitingCards')),
+    subtitle: pick(slide3.subtitle, tHero('cardsPrice')),
+    ctaText: pick(slide3.ctaText, tHero('explore')),
+    ctaLink: pick(slide3.ctaLink, '/visiting-cards'),
+  };
 
   return (
     <>
@@ -35,39 +64,29 @@ export default function HeroBanner({ cmsHero, cmsTrust }) {
         <div className="w-full max-w-[1550px] mx-auto px-4 md:px-8">
           <div className="grid grid-cols-1 lg:grid-cols-3 gap-4">
             
-            {/* Left Large Banner (65%) */}
+            {/* Left Large Banner (65%) - Slide 1 */}
             <motion.div 
               initial={{ opacity: 0, scale: 0.95 }}
               animate={{ opacity: 1, scale: 1 }}
               transition={{ duration: 0.6 }}
               className="lg:col-span-2 relative block rounded-lg overflow-hidden group aspect-[2/1] lg:aspect-auto h-[250px] sm:h-[350px] lg:h-[420px]"
             >
-              <Link href={activeCmsSlide?.ctaLink || "/products"} className="relative w-full h-full block">
-                {activeCmsSlide?.image ? (
-                  <img
-                    src={activeCmsSlide.image}
-                    alt={activeCmsSlide.title || "Main Promotion"}
-                    className="w-full h-full object-cover group-hover:scale-105 transition-transform duration-700"
-                  />
-                ) : (
-                  <Image 
-                    src={HERO_BANNER_MAIN} 
-                    alt="Main Promotion" 
-                    fill
-                    priority
-                    sizes="(max-width: 1024px) 100vw, 66vw"
-                    className="object-cover group-hover:scale-105 transition-transform duration-700"
-                  />
-                )}
+              <Link href={leftBanner.ctaLink} className="relative w-full h-full block">
+                <img
+                  src={leftBanner.image}
+                  alt={leftBanner.title || 'Main Promotion'}
+                  fetchPriority="high"
+                  className="w-full h-full object-cover group-hover:scale-105 transition-transform duration-700"
+                />
                 <div className="absolute inset-0 bg-gradient-to-r from-slate-900/60 via-slate-900/10 to-transparent p-5 sm:p-12 flex flex-col justify-center">
                   <h2 className="text-xl sm:text-2xl lg:text-[34px] font-bold text-white leading-tight mb-2 max-w-[270px] sm:max-w-md drop-shadow-md">
-                    {activeCmsSlide?.title || tHero('heading1')}
+                    {leftBanner.title}
                   </h2>
                   <p className="text-white text-xs sm:text-sm font-medium mb-4 sm:mb-6 drop-shadow-sm max-w-[270px] sm:max-w-md">
-                    {activeCmsSlide?.subtitle || tHero('subheading1')}
+                    {leftBanner.subtitle}
                   </p>
                   <span className="inline-block bg-[var(--bg-card)] text-[var(--text-main)] font-bold px-5 sm:px-6 py-2 sm:py-2.5 rounded-md text-xs sm:text-sm w-fit shadow-md hover:bg-[var(--hover)] transition-colors cursor-pointer">
-                    {activeCmsSlide?.ctaText || tHero('explore')}
+                    {leftBanner.ctaText}
                   </span>
                 </div>
               </Link>
@@ -75,53 +94,47 @@ export default function HeroBanner({ cmsHero, cmsTrust }) {
 
             {/* Right Stacked Banners (35%) */}
             <div className="lg:col-span-1 flex flex-col gap-4 h-[320px] sm:h-[350px] lg:h-[420px]">
-              {/* Top Right Banner */}
+              {/* Top Right Banner - Slide 2 */}
               <motion.div 
                 initial={{ opacity: 0, x: 20 }}
                 animate={{ opacity: 1, x: 0 }}
                 transition={{ duration: 0.5, delay: 0.2 }}
                 className="relative flex-1 rounded-lg overflow-hidden group block"
               >
-                <Link href="/products?search=corporate" className="relative w-full h-full block">
-                  <Image 
-                    src={CORP_GIFTING_BANNER} 
-                    alt="Corporate Gifting" 
-                    fill
-                    priority
-                    sizes="(max-width: 1024px) 100vw, 33vw"
-                    className="object-cover group-hover:scale-105 transition-transform duration-700"
+                <Link href={topRightBanner.ctaLink} className="relative w-full h-full block">
+                  <img
+                    src={topRightBanner.image}
+                    alt={topRightBanner.title || 'Corporate Gifting'}
+                    className="w-full h-full object-cover group-hover:scale-105 transition-transform duration-700"
                   />
                   <div className="absolute inset-0 bg-gradient-to-t from-black/70 via-black/10 to-transparent p-6 flex flex-col justify-end items-center text-center">
-                    <h3 className="text-white font-bold text-xl mb-1 drop-shadow-md">{tHero('corpGifting')}</h3>
-                    <p className="text-white/85 text-[13px] font-semibold drop-shadow-md mb-2">{tHero('corpDiscount')}</p>
+                    <h3 className="text-white font-bold text-xl mb-1 drop-shadow-md">{topRightBanner.title}</h3>
+                    <p className="text-white/85 text-[13px] font-semibold drop-shadow-md mb-2">{topRightBanner.subtitle}</p>
                     <span className="text-white text-sm font-semibold flex items-center gap-1 drop-shadow-md">
-                      {tHero('explore')} <span className="text-lg leading-none">&rarr;</span>
+                      {topRightBanner.ctaText} <span className="text-lg leading-none">&rarr;</span>
                     </span>
                   </div>
                 </Link>
               </motion.div>
               
-              {/* Bottom Right Banner */}
+              {/* Bottom Right Banner - Slide 3 */}
               <motion.div 
                 initial={{ opacity: 0, x: 20 }}
                 animate={{ opacity: 1, x: 0 }}
                 transition={{ duration: 0.5, delay: 0.3 }}
                 className="relative flex-1 rounded-lg overflow-hidden group block"
               >
-                <Link href="/visiting-cards" className="relative w-full h-full block">
-                  <Image 
-                    src={VISITING_CARDS_BANNER} 
-                    alt="Business Cards" 
-                    fill
-                    priority
-                    sizes="(max-width: 1024px) 100vw, 33vw"
-                    className="object-cover group-hover:scale-105 transition-transform duration-700"
+                <Link href={bottomRightBanner.ctaLink} className="relative w-full h-full block">
+                  <img
+                    src={bottomRightBanner.image}
+                    alt={bottomRightBanner.title || 'Business Cards'}
+                    className="w-full h-full object-cover group-hover:scale-105 transition-transform duration-700"
                   />
                   <div className="absolute inset-0 bg-gradient-to-t from-black/80 via-black/20 to-transparent p-6 flex flex-col justify-end items-center text-center">
-                    <h3 className="text-white font-bold text-xl mb-1 drop-shadow-md">{tHero('visitingCards')}</h3>
-                    <p className="text-white/85 text-[13px] font-semibold drop-shadow-md mb-2">{tHero('cardsPrice')}</p>
+                    <h3 className="text-white font-bold text-xl mb-1 drop-shadow-md">{bottomRightBanner.title}</h3>
+                    <p className="text-white/85 text-[13px] font-semibold drop-shadow-md mb-2">{bottomRightBanner.subtitle}</p>
                     <span className="text-white text-sm font-semibold flex items-center gap-1 drop-shadow-md">
-                      {tHero('explore')} <span className="text-lg leading-none">&rarr;</span>
+                      {bottomRightBanner.ctaText} <span className="text-lg leading-none">&rarr;</span>
                     </span>
                   </div>
                 </Link>
