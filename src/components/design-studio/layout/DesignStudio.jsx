@@ -33,13 +33,15 @@ import {
   AlertTriangle,
   CheckCircle2,
   FileCheck,
-  ShieldCheck
+  ShieldCheck,
+  BookmarkPlus,
 } from 'lucide-react';
 import { useSearchParams, useRouter } from 'next/navigation';
 import { templateEngine } from '../engines/TemplateEngine.js';
 import axiosInstance from '../../../services/axiosInstance.js';
 import { useConfiguratorStore } from '../../../store/configuratorStore.js';
 import { useSettingsStore } from '@/store/settingsStore.js';
+import { useAuthStore } from '@/store/authStore.js';
 import * as fabric from 'fabric';
 import { deepClone, safeJsonParse } from '@/lib/devkit';
 
@@ -89,6 +91,8 @@ export default function DesignStudio({ slug }) {
   const templateId = searchParams.get('templateId');
 
   const { settings, fetchSettings } = useSettingsStore();
+  const user = useAuthStore((s) => s.user);
+  const isAdmin = user?.role === 'ADMIN';
 
   useEffect(() => {
     fetchSettings();
@@ -146,6 +150,13 @@ export default function DesignStudio({ slug }) {
 
   // Save Draft Feedback
   const [draftSavedMsg, setDraftSavedMsg] = useState(false);
+
+  // Admin: Save as Template modal & feedback
+  const [showSaveTemplateModal, setShowSaveTemplateModal] = useState(false);
+  const [saveTemplateName, setSaveTemplateName] = useState('');
+  const [savingTemplate, setSavingTemplate] = useState(false);
+  const [saveTemplateError, setSaveTemplateError] = useState('');
+  const [savedTemplateBanner, setSavedTemplateBanner] = useState('');
 
   // Preview Modal
   const [showPreviewModal, setShowPreviewModal] = useState(false);
@@ -608,15 +619,101 @@ export default function DesignStudio({ slug }) {
     link.click();
   };
 
+  // Admin: Export canvas PNG -> Cloudinary & Save as live Template
+  const handleSaveAsTemplate = async (e) => {
+    e.preventDefault();
+    const trimmedName = saveTemplateName.trim();
+    if (!trimmedName || !fabricRef.current || savingTemplate) return;
+
+    setSavingTemplate(true);
+    setSaveTemplateError('');
+    try {
+      let productId = product?._id;
+      if (!productId && slug) {
+        const res = await axiosInstance.get(`/products/${slug}`);
+        productId = res.data?.product?._id;
+      }
+      if (!productId) {
+        throw new Error('Could not resolve product ID for this template.');
+      }
+
+      const canvas = fabricRef.current;
+      canvas.discardActiveObject();
+      canvas.renderAll();
+
+      const pngDataUrl = canvas.toDataURL({ format: 'png', multiplier: 2 });
+      const blob = await (await fetch(pngDataUrl)).blob();
+
+      const formData = new FormData();
+      formData.append('image', blob, 'template-thumbnail.png');
+      formData.append('folder', 'maaza-printwala/templates');
+
+      const uploadRes = await axiosInstance.post('/upload/image', formData, {
+        headers: { 'Content-Type': 'multipart/form-data' },
+      });
+      const uploadedUrl = uploadRes.data?.url || uploadRes.url || uploadRes.data?.data?.url;
+      if (!uploadedUrl) {
+        throw new Error('Image upload did not return a URL.');
+      }
+
+      const serializedCurrent = {
+        ...canvas.toObject(['id', 'selectable']),
+        width: canvas.width,
+        height: canvas.height,
+      };
+      const otherSideCached =
+        activeSide === 'front'
+          ? backCanvasJsonRef.current || template?.canvasJsonBack
+          : frontCanvasJsonRef.current || template?.canvasJson;
+
+      const editableFields = Array.isArray(template?.editableFields)
+        ? template.editableFields.map(({ _id, ...rest }) => rest)
+        : [];
+
+      const createPayload = {
+        product: productId,
+        name: trimmedName,
+        thumbnail: uploadedUrl,
+        previewFront: uploadedUrl,
+        canvasJson: serializedCurrent,
+        ...(otherSideCached ? { canvasJsonBack: otherSideCached } : {}),
+        editableFields,
+        isActive: true,
+        isDemoData: false,
+      };
+
+      const createdRes = await axiosInstance.post('/templates', createPayload);
+      const createdTpl = createdRes.data?.template || createdRes.data?.data?.template;
+
+      if (slug) {
+        const list = await templateEngine.loadTemplates(slug).catch(() => []);
+        if (Array.isArray(list) && list.length > 0) {
+          setProductTemplates(list);
+        } else if (createdTpl) {
+          setProductTemplates((prev) => [createdTpl, ...prev]);
+        }
+      }
+
+      setShowSaveTemplateModal(false);
+      setSaveTemplateName('');
+      setSavedTemplateBanner(trimmedName);
+      window.setTimeout(() => setSavedTemplateBanner(''), 4000);
+    } catch (err) {
+      setSaveTemplateError(err?.response?.data?.message || err?.message || 'Failed to save template.');
+    } finally {
+      setSavingTemplate(false);
+    }
+  };
+
   // Toggle Front / Back Card Sides
   const handleSideToggle = (side) => {
     if (side === activeSide || !fabricRef.current) return;
 
     // 1. Save current side state
     if (activeSide === 'front') {
-      frontCanvasJsonRef.current = fabricRef.current.toJSON();
+      frontCanvasJsonRef.current = fabricRef.current.toObject(['id', 'selectable']);
     } else {
-      backCanvasJsonRef.current = fabricRef.current.toJSON();
+      backCanvasJsonRef.current = fabricRef.current.toObject(['id', 'selectable']);
     }
 
     setActiveSide(side);
@@ -878,6 +975,21 @@ export default function DesignStudio({ slug }) {
             {draftSavedMsg ? <Check className="w-3.5 h-3.5 text-emerald-600" /> : <Save className="w-3.5 h-3.5" />}
             {draftSavedMsg ? 'Saved ✓' : 'Save Draft'}
           </button>
+
+          {/* Admin-Only: Save as Template Button */}
+          {isAdmin && (
+            <button
+              type="button"
+              onClick={() => {
+                setSaveTemplateName('');
+                setSaveTemplateError('');
+                setShowSaveTemplateModal(true);
+              }}
+              className="px-3 py-1.5 text-xs font-semibold text-[#0082CA] bg-[#0082CA]/10 hover:bg-[#0082CA]/15 border border-[#0082CA]/30 rounded-md flex items-center gap-1.5 transition-colors cursor-pointer"
+            >
+              <BookmarkPlus className="w-3.5 h-3.5" /> Save as template
+            </button>
+          )}
 
           {/* Preview Button */}
           <button 
@@ -1772,6 +1884,90 @@ export default function DesignStudio({ slug }) {
                 </button>
               </div>
             </div>
+          </div>
+        </div>
+      )}
+
+      {/* Admin: Saved Template Confirmation Toast */}
+      {savedTemplateBanner && (
+        <div className="fixed bottom-5 right-5 z-50 bg-emerald-600 text-white text-xs font-bold px-4 py-2.5 rounded-lg shadow-xl flex items-center gap-2">
+          <CheckCircle2 className="w-4 h-4 shrink-0" />
+          <span>Template &ldquo;{savedTemplateBanner}&rdquo; saved &amp; published to gallery!</span>
+        </div>
+      )}
+
+      {/* Admin: Save as Template Modal */}
+      {isAdmin && showSaveTemplateModal && (
+        <div
+          className="fixed inset-0 z-50 bg-black/60 backdrop-blur-xs flex items-center justify-center p-4"
+          onClick={() => !savingTemplate && setShowSaveTemplateModal(false)}
+        >
+          <div
+            className="bg-[var(--bg-card)] rounded-xl max-w-md w-full shadow-2xl overflow-hidden border border-[var(--border)]"
+            onClick={(e) => e.stopPropagation()}
+          >
+            <div className="p-4 border-b border-[var(--border)] flex items-center justify-between">
+              <div className="flex items-center gap-2 font-bold text-sm text-[var(--text-main)]">
+                <BookmarkPlus className="w-4 h-4 text-[#0082CA]" />
+                <span>Save as Template</span>
+              </div>
+              <button
+                type="button"
+                disabled={savingTemplate}
+                onClick={() => setShowSaveTemplateModal(false)}
+                className="p-1 text-[var(--text-faint)] hover:text-[var(--text-main)] rounded-full hover:bg-[var(--hover)]"
+              >
+                <X className="w-4 h-4" />
+              </button>
+            </div>
+
+            <form onSubmit={handleSaveAsTemplate} className="p-5 space-y-4">
+              <p className="text-xs text-[var(--text-muted)]">
+                Exports the current canvas as a PNG thumbnail to Cloudinary and publishes this design directly to the{' '}
+                <span className="font-semibold text-[var(--text-main)]">{product?.name || slug?.replace(/-/g, ' ')}</span>{' '}
+                gallery.
+              </p>
+
+              {saveTemplateError && (
+                <div className="p-2.5 rounded-lg bg-rose-500/10 border border-rose-500/30 text-rose-500 text-xs font-medium flex items-center gap-2">
+                  <AlertTriangle className="w-4 h-4 shrink-0" />
+                  <span>{saveTemplateError}</span>
+                </div>
+              )}
+
+              <div>
+                <label className="block text-xs font-bold text-[var(--text-main)] mb-1.5">
+                  Template Name
+                </label>
+                <input
+                  type="text"
+                  required
+                  autoFocus
+                  value={saveTemplateName}
+                  onChange={(e) => setSaveTemplateName(e.target.value)}
+                  placeholder="e.g. Black Gold Corporate"
+                  className="w-full px-3 py-2 text-sm bg-[var(--bg-subtle)] border border-[var(--border-strong)] rounded-lg text-[var(--text-main)] focus:outline-none focus:border-[#0082CA] focus:bg-[var(--bg-card)]"
+                />
+              </div>
+
+              <div className="flex justify-end gap-2 pt-2">
+                <button
+                  type="button"
+                  disabled={savingTemplate}
+                  onClick={() => setShowSaveTemplateModal(false)}
+                  className="px-4 py-2 border border-[var(--border-strong)] text-[var(--text-muted)] text-xs font-semibold rounded-lg hover:bg-[var(--hover)]"
+                >
+                  Cancel
+                </button>
+                <button
+                  type="submit"
+                  disabled={savingTemplate || !saveTemplateName.trim()}
+                  className="px-4 py-2 bg-[#0082CA] hover:bg-[#0068A2] disabled:opacity-50 text-white text-xs font-bold rounded-lg shadow-sm cursor-pointer"
+                >
+                  {savingTemplate ? 'Uploading & Saving...' : 'Save template'}
+                </button>
+              </div>
+            </form>
           </div>
         </div>
       )}
