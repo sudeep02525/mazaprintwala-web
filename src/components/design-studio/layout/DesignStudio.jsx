@@ -186,11 +186,21 @@ export default function DesignStudio({ slug }) {
     if (tpl.canvasJson) {
       const normalized = normalizeCanvasJson(tpl.canvasJson);
       canvas.loadFromJSON(normalized).then(() => {
-        // Synchronize custom field values into canvas textboxes
+        // Synchronize custom field values into canvas objects
         const objects = canvas.getObjects();
+        const fieldTypes = new Map((tpl.editableFields || []).map((f) => [f.key, f.type]));
         Object.entries(fields).forEach(([k, val]) => {
           if (!val) return;
+          const type = fieldTypes.get(k) || 'TEXT';
           const match = objects.find(o => o.id === k || o.id === k.toLowerCase());
+          if (type === 'COLOR') {
+            if (match) {
+              match.set(match.type?.toLowerCase() === 'line' ? { stroke: val } : { fill: val });
+            } else if (k === 'background_color') {
+              canvas.backgroundColor = val;
+            }
+            return;
+          }
           if (match && (match.type?.toLowerCase() === 'textbox' || match.type?.toLowerCase() === 'text')) {
             match.set({ text: val });
           }
@@ -200,11 +210,17 @@ export default function DesignStudio({ slug }) {
         setTimeout(() => recordHistory(), 100);
       }).catch(err => console.error("Error loading canvas JSON:", err));
     } else if (tpl.editableFields) {
-      tpl.editableFields.forEach((field, idx) => {
-        if (field.type === 'TEXT') {
-          const text = new fabric.Textbox(fields[field.key] || field.defaultValue || field.label, {
+      let textIdx = 0;
+      tpl.editableFields.forEach((field) => {
+        const val = fields[field.key] ?? field.defaultValue ?? '';
+        if (field.type === 'COLOR' && field.key === 'background_color' && val) {
+          canvas.backgroundColor = val;
+          return;
+        }
+        if (!field.type || field.type === 'TEXT') {
+          const text = new fabric.Textbox(val || field.label, {
             left: 50,
-            top: 50 + (idx * 50),
+            top: 50 + (textIdx * 50),
             width: 250,
             fontSize: 20,
             fontFamily: 'Arial',
@@ -214,6 +230,7 @@ export default function DesignStudio({ slug }) {
             id: field.key
           });
           canvas.add(text);
+          textIdx += 1;
         }
       });
       canvas.renderAll();
@@ -428,18 +445,89 @@ export default function DesignStudio({ slug }) {
   };
 
   // Handle field change using exact field.key
-  const handleFieldChange = (key, value) => {
+  const handleFieldChange = (key, value, fieldType = 'TEXT') => {
     setCustomFields(prev => ({ ...prev, [key]: value }));
 
-    if (fabricRef.current) {
-      const objects = fabricRef.current.getObjects();
-      const obj = objects.find(o => o.id === key || o.id === key.toLowerCase());
-      if (obj && (obj.type?.toLowerCase() === 'textbox' || obj.type?.toLowerCase() === 'text')) {
-        obj.set({ text: value });
-        fabricRef.current.renderAll();
-        recordHistory();
+    if (!fabricRef.current) return;
+    const canvas = fabricRef.current;
+    const objects = canvas.getObjects();
+    const match = objects.find(o => o.id === key || o.id === key.toLowerCase());
+
+    if (fieldType === 'COLOR') {
+      if (match) {
+        match.set(match.type?.toLowerCase() === 'line' ? { stroke: value } : { fill: value });
+      } else if (key === 'background_color') {
+        canvas.backgroundColor = value;
+        const bgRect = objects.find(
+          (o) =>
+            o.type?.toLowerCase() === 'rect' &&
+            (o.left || 0) <= 5 &&
+            (o.top || 0) <= 5 &&
+            (o.width || 0) * (o.scaleX || 1) >= canvas.width * 0.9 &&
+            (o.height || 0) * (o.scaleY || 1) >= canvas.height * 0.9
+        );
+        if (bgRect) bgRect.set({ fill: value });
+      } else {
+        const accentMatch = objects.find(
+          (o) => typeof o.id === 'string' && o.id.toLowerCase().includes('accent')
+        );
+        if (accentMatch) {
+          accentMatch.set(accentMatch.type?.toLowerCase() === 'line' ? { stroke: value } : { fill: value });
+        }
       }
+      canvas.renderAll();
+      recordHistory();
+      return;
     }
+
+    if (match && (match.type?.toLowerCase() === 'textbox' || match.type?.toLowerCase() === 'text')) {
+      match.set({ text: value });
+      canvas.renderAll();
+      recordHistory();
+    }
+  };
+
+  const handleImageFieldUpload = (key, e) => {
+    const file = e.target.files?.[0];
+    if (!file) return;
+    const reader = new FileReader();
+    reader.onload = (event) => {
+      const dataUrl = event.target?.result;
+      if (typeof dataUrl !== 'string') return;
+      setCustomFields(prev => ({ ...prev, [key]: dataUrl }));
+
+      const canvas = fabricRef.current;
+      if (!canvas) return;
+      const existing = canvas.getObjects().find(o => o.id === key || o.id === key.toLowerCase());
+
+      fabric.FabricImage.fromURL(dataUrl).then((img) => {
+        if (existing) {
+          const targetW = (existing.width || 120) * (existing.scaleX || 1);
+          const targetH = (existing.height || 120) * (existing.scaleY || 1);
+          const scale = Math.min(targetW / img.width, targetH / img.height);
+          img.scale(scale);
+          img.set({
+            left: existing.left,
+            top: existing.top,
+            originX: existing.originX || 'left',
+            originY: existing.originY || 'top',
+            id: key,
+          });
+          canvas.remove(existing);
+        } else {
+          if (img.width > 160 || img.height > 160) {
+            img.scale(Math.min(160 / img.width, 160 / img.height));
+          }
+          img.set({ left: 40, top: 40, originX: 'left', originY: 'top', id: key });
+        }
+        canvas.add(img);
+        canvas.setActiveObject(img);
+        canvas.renderAll();
+        recordHistory();
+      }).catch((err) => console.error('Error applying field image:', err));
+    };
+    reader.readAsDataURL(file);
+    e.target.value = '';
   };
 
   const handlePropertyChange = (property, value) => {
@@ -942,21 +1030,81 @@ export default function DesignStudio({ slug }) {
                       </div>
                     )}
 
-                    {/* Editable Text Fields */}
+                    {/* Editable Fields (Text, Image/Logo, Color) */}
                     <div className="flex flex-col gap-3">
                       <div className="text-xs font-bold text-[var(--text-main)] uppercase tracking-wider">Template Fields</div>
                       {template.editableFields?.length > 0 ? (
-                        template.editableFields.map((field) => (
-                          <div key={field._id || field.key} className="flex flex-col gap-1">
-                            <label className="text-xs font-semibold text-[var(--text-muted)]">{field.label}</label>
-                            <input
-                              type="text"
-                              value={customFields[field.key] ?? field.defaultValue ?? ''}
-                              onChange={(e) => handleFieldChange(field.key, e.target.value)}
-                              className="w-full text-sm p-2 border border-[var(--border-strong)] rounded focus:outline-none focus:border-blue-500 focus:ring-1 focus:ring-blue-500"
-                            />
-                          </div>
-                        ))
+                        template.editableFields.map((field) => {
+                          const currentVal = customFields[field.key] ?? field.defaultValue ?? '';
+                          if (field.type === 'COLOR') {
+                            const swatchVal = /^#[0-9a-fA-F]{6}$/.test(currentVal) ? currentVal : '#0082CA';
+                            return (
+                              <div key={field._id || field.key} className="flex flex-col gap-1">
+                                <label className="text-xs font-semibold text-[var(--text-muted)]">{field.label}</label>
+                                <div className="flex items-center gap-2">
+                                  <input
+                                    type="color"
+                                    value={swatchVal}
+                                    onChange={(e) => handleFieldChange(field.key, e.target.value, 'COLOR')}
+                                    className="w-9 h-8 rounded border border-[var(--border-strong)] bg-transparent cursor-pointer p-0.5 shrink-0"
+                                  />
+                                  <input
+                                    type="text"
+                                    value={currentVal || swatchVal}
+                                    onChange={(e) => handleFieldChange(field.key, e.target.value, 'COLOR')}
+                                    className="flex-1 text-xs font-mono p-2 border border-[var(--border-strong)] rounded focus:outline-none focus:border-blue-500"
+                                  />
+                                </div>
+                              </div>
+                            );
+                          }
+
+                          if (field.type === 'IMAGE') {
+                            return (
+                              <div key={field._id || field.key} className="flex flex-col gap-1.5">
+                                <label className="text-xs font-semibold text-[var(--text-muted)]">{field.label}</label>
+                                <div className="flex items-center gap-2">
+                                  {currentVal && (
+                                    <img
+                                      src={currentVal}
+                                      alt={field.label}
+                                      className="w-9 h-9 rounded border border-[var(--border-strong)] object-contain bg-[var(--bg-subtle)] shrink-0"
+                                    />
+                                  )}
+                                  <label className="flex-1 text-center text-xs font-semibold px-3 py-2 border border-dashed border-[#0082CA]/60 text-[#0082CA] rounded hover:bg-[#0082CA]/5 cursor-pointer transition-colors">
+                                    {currentVal ? 'Change Image / Logo' : 'Upload Image / Logo'}
+                                    <input
+                                      type="file"
+                                      accept="image/*"
+                                      className="hidden"
+                                      onChange={(e) => handleImageFieldUpload(field.key, e)}
+                                    />
+                                  </label>
+                                </div>
+                              </div>
+                            );
+                          }
+
+                          return (
+                            <div key={field._id || field.key} className="flex flex-col gap-1">
+                              <div className="flex items-center justify-between">
+                                <label className="text-xs font-semibold text-[var(--text-muted)]">{field.label}</label>
+                                {field.maxLength ? (
+                                  <span className="text-[10px] text-[var(--text-faint)]">
+                                    {String(currentVal).length}/{field.maxLength}
+                                  </span>
+                                ) : null}
+                              </div>
+                              <input
+                                type="text"
+                                maxLength={field.maxLength || undefined}
+                                value={currentVal}
+                                onChange={(e) => handleFieldChange(field.key, e.target.value, 'TEXT')}
+                                className="w-full text-sm p-2 border border-[var(--border-strong)] rounded focus:outline-none focus:border-blue-500 focus:ring-1 focus:ring-blue-500"
+                              />
+                            </div>
+                          );
+                        })
                       ) : (
                         <div className="text-xs text-[var(--text-muted)] italic">No editable fields.</div>
                       )}
