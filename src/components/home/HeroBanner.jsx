@@ -152,18 +152,26 @@ export default function HeroBanner({ cmsHero, cmsTrust }) {
               cmsTrust.items.map((item, idx) => {
                 const IconComp = TRUST_ICON_MAP[item.icon] || ShieldCheck;
                 return (
-                  <motion.div
-                    key={`trust-${idx}`}
-                    initial={{ opacity: 0, y: 20 }}
-                    whileInView={{ opacity: 1, y: 0 }}
-                    viewport={{ once: true }}
-                    transition={{ duration: 0.4, delay: 0.1 * (idx + 1) }}
-                    className="flex flex-col items-center text-center px-4"
-                  >
-                    <IconComp className="w-8 h-8 text-[var(--text-main)] mb-3" />
-                    <h4 className="font-bold text-[var(--text-main)] text-sm mb-1">{item.title}</h4>
-                    <p className="text-xs text-[var(--text-muted)] font-medium">{item.description}</p>
-                  </motion.div>
+                    <motion.div
+                      key={`trust-${idx}`}
+                      initial={{ opacity: 0, y: 20 }}
+                      whileInView={{ opacity: 1, y: 0 }}
+                      viewport={{ once: true }}
+                      transition={{ duration: 0.4, delay: 0.1 * (idx + 1) }}
+                      className="flex flex-col items-center text-center px-4"
+                    >
+                      {item.iconUrl ? (
+                        <img
+                          src={getImageUrl(item.iconUrl, 'f_auto,q_auto,w_128,c_limit')}
+                          alt={item.title || 'Trust icon'}
+                          className="w-8 h-8 object-contain mb-3"
+                        />
+                      ) : (
+                        <IconComp className="w-8 h-8 text-[var(--text-main)] mb-3" />
+                      )}
+                      <h4 className="font-bold text-[var(--text-main)] text-sm mb-1">{item.title}</h4>
+                      <p className="text-xs text-[var(--text-muted)] font-medium">{item.description}</p>
+                    </motion.div>
                 );
               })
             ) : (
