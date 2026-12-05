@@ -1,5 +1,5 @@
 import { create } from 'zustand';
-import axiosInstance from '../services/axiosInstance.js';
+import axiosInstance, { setWebAuthToken, clearWebAuthState } from '../services/axiosInstance.js';
 
 export const useAuthStore = create((set) => ({
   user: null,
@@ -14,6 +14,7 @@ export const useAuthStore = create((set) => ({
       if (typeof window !== 'undefined') {
         try { localStorage.setItem('has_session', '1'); } catch (e) {}
       }
+      setWebAuthToken(res.data?.accessToken);
       set({ user: res.data.user, isAuthenticated: true, isLoading: false });
       return res.data;
     } catch (error) {
@@ -29,6 +30,7 @@ export const useAuthStore = create((set) => ({
       if (typeof window !== 'undefined') {
         try { localStorage.setItem('has_session', '1'); } catch (e) {}
       }
+      setWebAuthToken(res.data?.accessToken);
       set({ user: res.data.user, isAuthenticated: true, isLoading: false });
       return res.data;
     } catch (error) {
@@ -43,16 +45,14 @@ export const useAuthStore = create((set) => ({
     } catch (e) {
       console.error('Logout error', e);
     } finally {
-      if (typeof window !== 'undefined') {
-        try { localStorage.removeItem('has_session'); } catch (e) {}
-      }
+      clearWebAuthState();
       set({ user: null, isAuthenticated: false });
     }
   },
 
   checkAuth: async () => {
     // Guest hint: if no session hint, skip probe to prevent 401 noise in console
-    if (typeof window === 'undefined' || !localStorage.getItem('has_session')) {
+    if (typeof window === 'undefined' || (!localStorage.getItem('has_session') && !sessionStorage.getItem('web_access_token'))) {
       set({ user: null, isAuthenticated: false, isLoading: false });
       return;
     }
@@ -60,9 +60,7 @@ export const useAuthStore = create((set) => ({
       const res = await axiosInstance.get('/auth/me');
       set({ user: res.data?.user || res.user, isAuthenticated: true, isLoading: false });
     } catch (error) {
-      if (typeof window !== 'undefined') {
-        try { localStorage.removeItem('has_session'); } catch (e) {}
-      }
+      clearWebAuthState();
       set({ user: null, isAuthenticated: false, isLoading: false });
     }
   },
