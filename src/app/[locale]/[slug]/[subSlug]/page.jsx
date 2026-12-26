@@ -1,7 +1,7 @@
 import React, { Suspense } from 'react';
 import { notFound, redirect } from 'next/navigation';
-import { CategoryContent } from '../CategoryView.jsx';
-import { ProductDetailContent } from '../../products/[slug]/ProductView.jsx';
+import { CategoryContent } from '@/components/category/CategoryView.jsx';
+import { ProductDetailContent } from '@/components/products/ProductView.jsx';
 import PageSkeleton from '@/components/ui/PageSkeleton.jsx';
 
 const API = process.env.NEXT_PUBLIC_API_URL || 'http://localhost:5000';

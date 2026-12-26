@@ -1,6 +1,6 @@
 import { Suspense, use } from 'react';
 import PageSkeleton from '@/components/ui/PageSkeleton.jsx';
-import { CategoryContent } from './CategoryView.jsx';
+import { CategoryContent } from '@/components/category/CategoryView.jsx';
 
 export async function generateMetadata({ params }) {
   const unwrappedParams = await params;

@@ -1,5 +1,5 @@
 import { Suspense } from 'react';
-import { CatalogueContent } from './ProductsView.jsx';
+import { CatalogueContent } from '@/components/products/ProductsView.jsx';
 
 export const metadata = {
   title: 'All Products | Maza Printwala',

@@ -5,7 +5,7 @@ import { Link } from '@/i18n/routing.js';
 import { useQuery } from '@tanstack/react-query';
 import { ChevronRight, Home, ShieldCheck, Truck, HelpCircle, FileText, CheckCircle2, Package, MapPin, Star, AlertCircle, RotateCcw, ChevronDown, Image, CloudUpload, Zap, Palette, Layers, Sparkles, ArrowRight } from 'lucide-react';
 import { useTranslations, useLocale } from 'next-intl';
-import axiosInstance from '../../../../services/axiosInstance.js';
+import axiosInstance from '@/services/axiosInstance.js';
 import { useConfiguratorStore } from '@/store/configuratorStore.js';
 import ProductGallery from '@/components/configurator/ProductGallery.jsx';
 import SchemaConfigurator from '@/components/configurator/SchemaConfigurator.jsx';
