@@ -53,6 +53,7 @@ export default function VisualCategories({ cmsCategoryTiles }) {
               <div className="grid grid-cols-2 md:grid-cols-4 gap-4 sm:gap-6 mt-8">
                 {activeTiles.map((item, i) => {
                   const itemName = (locale === 'hi' ? item.name_hi : locale === 'mr' ? item.name_mr : null) || item.name;
+                  const imgSrc = getImageUrl(item.img) || '/placeholder-product.svg';
                   return (
                     <motion.div 
                       key={`tile-${bi}-${i}`}
@@ -64,10 +65,10 @@ export default function VisualCategories({ cmsCategoryTiles }) {
                       <Link href={item.link || '/products'} className="group flex flex-col gap-3">
                         <div className="aspect-square bg-[var(--hover)] rounded-lg overflow-hidden shadow-sm border border-[var(--border)] relative">
                           <img
-                            src={getImageUrl(item.img)}
+                            src={imgSrc}
                             loading="lazy"
                             className="w-full h-full object-cover group-hover:scale-105 transition-transform duration-700"
-                            alt={itemName}
+                            alt={itemName || 'Category tile'}
                           />
                         </div>
                         <h3 className="font-bold text-[var(--text-main)] text-sm">{itemName}</h3>

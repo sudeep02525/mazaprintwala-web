@@ -167,6 +167,7 @@ export default function HeroBanner({ cmsHero, cmsTrust }) {
                 const fb = trustFallbacks[idx] || {};
                 const title = pickLocalized(item, 'title', locale, fb.title || '');
                 const description = pickLocalized(item, 'description', locale, fb.description || '');
+                const iconSrc = getImageUrl(item.iconUrl, 'f_auto,q_auto,w_128,c_limit');
                 return (
                     <motion.div
                       key={`trust-${idx}`}
@@ -176,9 +177,9 @@ export default function HeroBanner({ cmsHero, cmsTrust }) {
                       transition={{ duration: 0.4, delay: 0.1 * (idx + 1) }}
                       className="flex flex-col items-center text-center px-4"
                     >
-                      {item.iconUrl ? (
+                      {iconSrc ? (
                         <img
-                          src={getImageUrl(item.iconUrl, 'f_auto,q_auto,w_128,c_limit')}
+                          src={iconSrc}
                           alt={title || 'Trust icon'}
                           className="w-8 h-8 object-contain mb-3"
                         />
