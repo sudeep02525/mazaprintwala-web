@@ -17,7 +17,7 @@ import Breadcrumbs from '@/components/ui/Breadcrumbs.jsx';
 import ProductCard from '@/components/products/ProductCard.jsx';
 import Skeleton from '@/components/ui/Skeleton.jsx';
 import Pagination from '@/components/ui/Pagination.jsx';
-import { FILTER_GROUPS, checkProductFilterMatch, getFilterLabel } from '@/utils/productFilters.js';
+import { FILTER_GROUPS, checkProductFilterMatch, computeFacetedFilterCounts, getFilterLabel } from '@/utils/productFilters.js';
 
 // ---- QUICK VIEW MODAL COMPONENT ----
 function QuickViewModal({ product, onClose }) {
@@ -169,7 +169,7 @@ export function CatalogueContent() {
   });
 
   const categories = Array.isArray(catData) ? catData : (catData?.data?.categories || []);
-  const rawProducts = prodData?.data?.products || [];
+  const rawProducts = useMemo(() => prodData?.data?.products || [], [prodData]);
 
   const activeCatObj = useMemo(() => {
     if (!isMounted || !selectedCategory) return null;
@@ -239,17 +239,11 @@ export function CatalogueContent() {
     return list;
   }, [rawProducts, selectedFilters, sortBy]);
 
-  // Compute option counts based on raw products
-  const filterOptionCounts = useMemo(() => {
-    const counts = {};
-    for (const group of FILTER_GROUPS) {
-      counts[group.id] = {};
-      for (const opt of group.options) {
-        counts[group.id][opt.id] = rawProducts.filter((p) => checkProductFilterMatch(p, group.id, opt.id)).length;
-      }
-    }
-    return counts;
-  }, [rawProducts]);
+  // Compute faceted option counts across all other active filter groups
+  const filterOptionCounts = useMemo(
+    () => computeFacetedFilterCounts(rawProducts, selectedFilters),
+    [rawProducts, selectedFilters]
+  );
 
   useEffect(() => {
     setCurrentPage(1);
@@ -303,11 +297,16 @@ export function CatalogueContent() {
               {group.options.map((opt) => {
                 const isChecked = (selectedFilters[group.id] || []).includes(opt.id);
                 const count = filterOptionCounts[group.id]?.[opt.id] ?? 0;
+                const isDisabled = !isChecked && count === 0;
                 return (
                   <label
                     key={opt.id}
-                    className={`flex items-center justify-between gap-2 py-1 px-1.5 rounded cursor-pointer transition-colors group/opt ${
-                      isChecked ? 'bg-[#0082CA]/5' : 'hover:bg-[var(--bg-subtle)]'
+                    className={`flex items-center justify-between gap-2 py-1 px-1.5 rounded transition-colors group/opt ${
+                      isChecked
+                        ? 'bg-[#0082CA]/5 cursor-pointer'
+                        : isDisabled
+                        ? 'opacity-45 cursor-not-allowed'
+                        : 'cursor-pointer hover:bg-[var(--bg-subtle)]'
                     }`}
                   >
                     <div className="flex items-center gap-2 min-w-0">
@@ -315,10 +314,23 @@ export function CatalogueContent() {
                         type="checkbox"
                         id={`${idPrefix}-${group.id}-${opt.id}`}
                         checked={isChecked}
-                        onChange={() => toggleFilter(group.id, opt.id)}
-                        className="w-4 h-4 rounded border-[var(--border-strong)] text-[#0082CA] focus:ring-[#0082CA] cursor-pointer accent-[#0082CA]"
+                        disabled={isDisabled}
+                        onChange={() => {
+                          if (!isDisabled) toggleFilter(group.id, opt.id);
+                        }}
+                        className={`w-4 h-4 rounded border-[var(--border-strong)] text-[#0082CA] focus:ring-[#0082CA] accent-[#0082CA] ${
+                          isDisabled ? 'cursor-not-allowed' : 'cursor-pointer'
+                        }`}
                       />
-                      <span className={`text-xs truncate transition-colors ${isChecked ? 'font-bold text-[#0082CA]' : 'text-[var(--text-muted)] group-hover/opt:text-[var(--text-main)]'}`}>
+                      <span
+                        className={`text-xs truncate transition-colors ${
+                          isChecked
+                            ? 'font-bold text-[#0082CA]'
+                            : isDisabled
+                            ? 'text-[var(--text-faint)]'
+                            : 'text-[var(--text-muted)] group-hover/opt:text-[var(--text-main)]'
+                        }`}
+                      >
                         {opt.label}
                       </span>
                     </div>

@@ -147,6 +147,35 @@ export function checkProductFilterMatch(p, groupId, optionId) {
   return false;
 }
 
+// Helper: Compute faceted option counts across all OTHER active filter groups
+export function computeFacetedFilterCounts(products = [], selectedFilters = {}) {
+  const counts = {};
+  const activeEntries = Object.entries(selectedFilters || {}).filter(
+    ([, opts]) => Array.isArray(opts) && opts.length > 0
+  );
+
+  for (const group of FILTER_GROUPS) {
+    const baseProducts =
+      activeEntries.length === 0
+        ? products
+        : products.filter((product) =>
+            activeEntries.every(([otherGroupId, activeOpts]) => {
+              if (otherGroupId === group.id) return true;
+              return activeOpts.some((optId) => checkProductFilterMatch(product, otherGroupId, optId));
+            })
+          );
+
+    counts[group.id] = {};
+    for (const opt of group.options) {
+      counts[group.id][opt.id] = baseProducts.filter((p) =>
+        checkProductFilterMatch(p, group.id, opt.id)
+      ).length;
+    }
+  }
+
+  return counts;
+}
+
 // Helper: Get human-readable label for active filter pill
 export function getFilterLabel(groupId, optionId) {
   const g = FILTER_GROUPS.find((groupObj) => groupObj.id === groupId);
