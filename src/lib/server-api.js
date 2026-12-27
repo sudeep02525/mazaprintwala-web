@@ -35,6 +35,9 @@ export const serverApi = {
   // Categories: 1 day revalidate
   getCategories: () => fetchServerApi('/categories', { revalidate: 86400 }),
   
+  // Catalogue products for homepage sections (1 hour revalidate)
+  getProducts: (limit = 100) => fetchServerApi(`/products?limit=${limit}`, { revalidate: 3600 }),
+
   // Featured products: 1 hour revalidate
   getFeaturedProducts: () => fetchServerApi('/products?featured=true', { revalidate: 3600 }),
   

@@ -61,7 +61,7 @@ export default async function HomePage({ params }) {
   const tButtons = await getTranslations({ locale, namespace: 'buttons' });
 
   const catData = await serverApi.getCategories().catch(() => ({ data: { categories: [] } }));
-  const prodData = await serverApi.getFeaturedProducts().catch(() => ({ data: { products: [] } }));
+  const prodData = await serverApi.getProducts(100).catch(() => ({ data: { products: [] } }));
   const cmsData = await serverApi.get('/cms/homepage', 60).catch(() => null);
 
   const categories = catData?.data?.categories || [];
@@ -81,11 +81,17 @@ export default async function HomePage({ params }) {
         }))
     : [];
   
-  // Create product arrays for sections without duplicate repetitions
+  // Create product arrays for sections without duplicate repetitions within any single grid
   const baseProducts = prodData?.data?.products || [];
-  const getSlice = (start, length = 8) => {
-    if (!baseProducts || baseProducts.length === 0) return [];
-    return baseProducts.slice(start, start + length);
+  const featuredProducts = baseProducts.filter((p) => p?.isFeatured || p?.featured);
+  const takeSlice = (list, start, length = 8) => {
+    if (!Array.isArray(list) || list.length === 0 || length <= 0) return [];
+    const count = Math.min(length, list.length);
+    const out = [];
+    for (let i = 0; i < count; i += 1) {
+      out.push(list[(start + i) % list.length]);
+    }
+    return out;
   };
 
   const getHeading = (field) => {
@@ -99,15 +105,15 @@ export default async function HomePage({ params }) {
     return val === 4 || val === 8 || val === 12 ? val : defaultCount;
   };
 
-  const bestSellers = getSlice(0, getSectionCount('bestSellersCount', 8));
-  const topPicks = getSlice(0, getSectionCount('topPicksCount', 8));
-  const newArrivals = getSlice(8, getSectionCount('newArrivalsCount', 8));
-  const businessEssentials = getSlice(16, 6);
-  const customClothing = getSlice(22, 6);
-  const packaging = getSlice(28, 6);
-  const marketingMaterials = getSlice(34, 6);
-  const corporateGifts = getSlice(40, 6);
-  const trendingProducts = getSlice(20, getSectionCount('trendingCount', 8));
+  const bestSellers = takeSlice(baseProducts, 0, getSectionCount('bestSellersCount', 8));
+  const topPicks = takeSlice(featuredProducts.length > 0 ? featuredProducts : baseProducts, 0, getSectionCount('topPicksCount', 8));
+  const newArrivals = takeSlice(baseProducts, 8, getSectionCount('newArrivalsCount', 8));
+  const businessEssentials = takeSlice(baseProducts, 16, 4);
+  const customClothing = takeSlice(baseProducts, 20, 6);
+  const packaging = takeSlice(baseProducts, 24, 6);
+  const marketingMaterials = takeSlice(baseProducts, 26, 6);
+  const corporateGifts = takeSlice(baseProducts, 28, 6);
+  const trendingProducts = takeSlice(baseProducts, 20, getSectionCount('trendingCount', 8));
 
   return (
     <div className="bg-[var(--bg-page)] min-h-screen font-sans overflow-x-hidden">
