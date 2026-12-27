@@ -94,14 +94,20 @@ export default async function HomePage({ params }) {
     return localized?.trim() || cmsHeadings[field]?.trim() || null;
   };
 
-  const bestSellers = getSlice(0, 8);
-  const newArrivals = getSlice(8, 8);
+  const getSectionCount = (field, defaultCount = 8) => {
+    const val = Number(cmsHeadings?.[field]);
+    return val === 4 || val === 8 || val === 12 ? val : defaultCount;
+  };
+
+  const bestSellers = getSlice(0, getSectionCount('bestSellersCount', 8));
+  const topPicks = getSlice(0, getSectionCount('topPicksCount', 8));
+  const newArrivals = getSlice(8, getSectionCount('newArrivalsCount', 8));
   const businessEssentials = getSlice(16, 6);
   const customClothing = getSlice(22, 6);
   const packaging = getSlice(28, 6);
   const marketingMaterials = getSlice(34, 6);
   const corporateGifts = getSlice(40, 6);
-  const trendingProducts = getSlice(20, 8);
+  const trendingProducts = getSlice(20, getSectionCount('trendingCount', 8));
 
   return (
     <div className="bg-[var(--bg-page)] min-h-screen font-sans overflow-x-hidden">
@@ -118,7 +124,7 @@ export default async function HomePage({ params }) {
       {/* 5. VISUAL CATEGORY BLOCKS (VistaPrint Square Style) */}
       <VisualCategories cmsCategoryTiles={cmsCategoryTiles} />
 
-      <FeaturedSlider products={bestSellers} />
+      <FeaturedSlider products={topPicks} />
       
       {/* BEST SELLING (Standard Grid - 8 items = 2 complete 4-col rows) */}
       <section className="py-14 bg-[var(--bg-page)]">

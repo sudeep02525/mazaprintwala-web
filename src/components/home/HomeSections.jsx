@@ -200,7 +200,7 @@ export const TopRatedSection = ({ products = [], title: customTitle, subtitle: c
         <SectionHeader title={headerTitle} subtitle={sub} />
         
         <div className="grid grid-cols-2 md:grid-cols-3 xl:grid-cols-4 gap-3 sm:gap-6">
-          {products.slice(0, 8).map((p, i) => (
+          {products.map((p, i) => (
             <motion.div
               key={`tr-${p._id || 'x'}-${i}`}
               initial={{ opacity: 0, y: 20 }}
