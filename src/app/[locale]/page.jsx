@@ -110,7 +110,7 @@ export default async function HomePage({ params }) {
       <HeroBanner cmsHero={cmsHero} cmsTrust={cmsTrust} />
 
       {/* 3b. PROMOTIONAL BANNERS (admin CMS) - hidden until content exists */}
-      <CmsBanners banners={cmsBanners} />
+      <CmsBanners banners={cmsBanners} locale={locale} />
 
       {/* 4. EXPLORE ALL CATEGORIES (PrintVenue Circular Style) */}
       <ExploreCategories categories={categories} />

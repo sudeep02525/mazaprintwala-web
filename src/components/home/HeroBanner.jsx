@@ -3,8 +3,9 @@
 import React from 'react';
 import { Link } from '@/i18n/routing.js';
 import { getImageUrl } from '@/utils/getImageUrl.js';
-import { ShieldCheck, Star, Zap, CreditCard, Truck, CheckCircle2, Clock, Headphones } from 'lucide-react';
-import { useTranslations } from 'next-intl';
+import { pickLocalized } from '@/utils/localizedCms.js';
+import { ShieldCheck, Star, Zap, CreditCard, Truck, CheckCircle2, Clock, Headphones, Sparkles } from 'lucide-react';
+import { useLocale, useTranslations } from 'next-intl';
 import { motion } from 'framer-motion';
 
 const TRUST_ICON_MAP = {
@@ -14,17 +15,18 @@ const TRUST_ICON_MAP = {
   CreditCard,
   Truck,
   CheckCircle2,
+  CheckCircle: CheckCircle2,
   Clock,
   Headphones,
+  Sparkles,
 };
 
 const HERO_BANNER_MAIN = 'https://res.cloudinary.com/kz2pddnr/image/upload/v1795262687/maaza-printwala/images/hero_banner_main.jpg';
 const CORP_GIFTING_BANNER = 'https://res.cloudinary.com/kz2pddnr/image/upload/v1795262681/maaza-printwala/images/corp_gifting_banner.jpg';
 const VISITING_CARDS_BANNER = 'https://res.cloudinary.com/kz2pddnr/image/upload/v1795262734/maaza-printwala/images/visiting_cards_banner.jpg';
 
-const pick = (value, fallback) => (typeof value === 'string' && value.trim() ? value.trim() : fallback);
-
 export default function HeroBanner({ cmsHero, cmsTrust }) {
+  const locale = useLocale();
   const tHero = useTranslations('hero');
   const tTrust = useTranslations('trustStrip');
 
@@ -34,28 +36,39 @@ export default function HeroBanner({ cmsHero, cmsTrust }) {
   const slide3 = slides[2] || {};
 
   const leftBanner = {
-    image: getImageUrl(pick(slide1.image, HERO_BANNER_MAIN), 'f_auto,q_auto,w_1400,c_limit'),
-    title: pick(slide1.title, tHero('heading1')),
-    subtitle: pick(slide1.subtitle, tHero('subheading1')),
-    ctaText: pick(slide1.ctaText, tHero('explore')),
-    ctaLink: pick(slide1.ctaLink, '/products'),
+    image: getImageUrl(pickLocalized(slide1, 'image', 'en', HERO_BANNER_MAIN), 'f_auto,q_auto,w_1400,c_limit'),
+    title: pickLocalized(slide1, 'title', locale, tHero('heading1')),
+    subtitle: pickLocalized(slide1, 'subtitle', locale, tHero('subheading1')),
+    ctaText: pickLocalized(slide1, 'ctaText', locale, tHero('explore')),
+    ctaLink: pickLocalized(slide1, 'ctaLink', 'en', '/products'),
   };
 
   const topRightBanner = {
-    image: getImageUrl(pick(slide2.image, CORP_GIFTING_BANNER), 'f_auto,q_auto,w_900,c_limit'),
-    title: pick(slide2.title, tHero('corpGifting')),
-    subtitle: pick(slide2.subtitle, tHero('corpDiscount')),
-    ctaText: pick(slide2.ctaText, tHero('explore')),
-    ctaLink: pick(slide2.ctaLink, '/products?search=corporate'),
+    image: getImageUrl(pickLocalized(slide2, 'image', 'en', CORP_GIFTING_BANNER), 'f_auto,q_auto,w_900,c_limit'),
+    title: pickLocalized(slide2, 'title', locale, tHero('corpGifting')),
+    subtitle: pickLocalized(slide2, 'subtitle', locale, tHero('corpDiscount')),
+    ctaText: pickLocalized(slide2, 'ctaText', locale, tHero('explore')),
+    ctaLink: pickLocalized(slide2, 'ctaLink', 'en', '/products?search=corporate'),
   };
 
   const bottomRightBanner = {
-    image: getImageUrl(pick(slide3.image, VISITING_CARDS_BANNER), 'f_auto,q_auto,w_900,c_limit'),
-    title: pick(slide3.title, tHero('visitingCards')),
-    subtitle: pick(slide3.subtitle, tHero('cardsPrice')),
-    ctaText: pick(slide3.ctaText, tHero('explore')),
-    ctaLink: pick(slide3.ctaLink, '/visiting-cards'),
+    image: getImageUrl(pickLocalized(slide3, 'image', 'en', VISITING_CARDS_BANNER), 'f_auto,q_auto,w_900,c_limit'),
+    title: pickLocalized(slide3, 'title', locale, tHero('visitingCards')),
+    subtitle: pickLocalized(slide3, 'subtitle', locale, tHero('cardsPrice')),
+    ctaText: pickLocalized(slide3, 'ctaText', locale, tHero('explore')),
+    ctaLink: pickLocalized(slide3, 'ctaLink', 'en', '/visiting-cards'),
   };
+
+  const activeTrustItems = Array.isArray(cmsTrust?.items)
+    ? cmsTrust.items.filter((item) => item && item.isActive !== false)
+    : [];
+
+  const trustFallbacks = [
+    { title: tTrust('qualityTitle'), description: tTrust('qualityDesc') },
+    { title: tTrust('fastTitle'), description: tTrust('fastDesc') },
+    { title: tTrust('satisfactionTitle'), description: tTrust('satisfactionDesc') },
+    { title: tTrust('secureTitle'), description: tTrust('secureDesc') },
+  ];
 
   return (
     <>
@@ -148,9 +161,12 @@ export default function HeroBanner({ cmsHero, cmsTrust }) {
       <div className="bg-[var(--bg-subtle)] border-y border-[var(--border)] py-8">
         <div className="w-full max-w-[1550px] mx-auto px-4 md:px-8">
           <div className="grid grid-cols-2 md:grid-cols-4 gap-6 sm:gap-4 divide-x-0 md:divide-x md:divide-[var(--border)]">
-            {cmsTrust?.items && cmsTrust.items.length > 0 ? (
-              cmsTrust.items.map((item, idx) => {
+            {activeTrustItems.length > 0 ? (
+              activeTrustItems.map((item, idx) => {
                 const IconComp = TRUST_ICON_MAP[item.icon] || ShieldCheck;
+                const fb = trustFallbacks[idx] || {};
+                const title = pickLocalized(item, 'title', locale, fb.title || '');
+                const description = pickLocalized(item, 'description', locale, fb.description || '');
                 return (
                     <motion.div
                       key={`trust-${idx}`}
@@ -163,14 +179,14 @@ export default function HeroBanner({ cmsHero, cmsTrust }) {
                       {item.iconUrl ? (
                         <img
                           src={getImageUrl(item.iconUrl, 'f_auto,q_auto,w_128,c_limit')}
-                          alt={item.title || 'Trust icon'}
+                          alt={title || 'Trust icon'}
                           className="w-8 h-8 object-contain mb-3"
                         />
                       ) : (
                         <IconComp className="w-8 h-8 text-[var(--text-main)] mb-3" />
                       )}
-                      <h4 className="font-bold text-[var(--text-main)] text-sm mb-1">{item.title}</h4>
-                      <p className="text-xs text-[var(--text-muted)] font-medium">{item.description}</p>
+                      <h4 className="font-bold text-[var(--text-main)] text-sm mb-1">{title}</h4>
+                      <p className="text-xs text-[var(--text-muted)] font-medium">{description}</p>
                     </motion.div>
                 );
               })
