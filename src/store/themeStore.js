@@ -1,15 +1,15 @@
 import { create } from 'zustand';
 
 const getInitialTheme = () => {
-  if (typeof window === 'undefined') return 'system';
+  if (typeof window === 'undefined') return 'light';
   try {
     const stored = localStorage.getItem('theme');
     if (stored === 'light' || stored === 'dark' || stored === 'system') {
       return stored;
     }
-    return 'system';
+    return 'light';
   } catch (e) {
-    return 'system';
+    return 'light';
   }
 };
 
@@ -28,7 +28,7 @@ let mediaListenerAttached = false;
 let themeTransitionTimer = null;
 
 export const useThemeStore = create((set, get) => ({
-  theme: 'system',
+  theme: 'light',
   resolvedTheme: 'light',
   isDark: false,
   isMounted: false,
