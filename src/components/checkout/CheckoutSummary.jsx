@@ -89,11 +89,36 @@ export default function CheckoutSummary({ draft, isLoading, onPreparePayment, cu
             });
 
             if (verifyRes.success) {
+              const value = Number(total) || 0;
+              const orderNumber = draft.orderNumber || verifyRes.data?.order?.orderNumber || '';
+
               setPaymentSuccessData({
                 paymentId: response.razorpay_payment_id,
-                orderNumber: draft.orderNumber || verifyRes.data?.order?.orderNumber,
+                orderNumber,
                 amount: total,
               });
+
+              // Fire Purchase once per order so refreshes don't double-count
+              if (typeof window !== 'undefined' && orderNumber) {
+                try {
+                  const key = `px_purchase_${orderNumber}`;
+                  if (!localStorage.getItem(key)) {
+                    localStorage.setItem(key, '1');
+                    if (typeof window.fbq === 'function') {
+                      window.fbq('track', 'Purchase', { value, currency: 'INR' });
+                    }
+                    if (typeof window.gtag === 'function') {
+                      window.gtag('event', 'purchase', {
+                        transaction_id: orderNumber,
+                        value,
+                        currency: 'INR',
+                      });
+                    }
+                  }
+                } catch {
+                  // Ignore storage access restrictions
+                }
+              }
             } else {
               setPaymentError(verifyRes.error || 'Signature verification failed. Please contact support.');
             }

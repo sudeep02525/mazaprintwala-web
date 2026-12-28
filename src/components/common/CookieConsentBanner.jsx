@@ -7,24 +7,15 @@ import { Link } from '@/i18n/routing.js';
 export default function CookieConsentBanner() {
   const [show, setShow] = useState(false);
 
-  useEffect(() => {
-    // Check if consent is already set
-    const consent = document.cookie
-      .split('; ')
-      .find((row) => row.startsWith('cookieConsent='));
-    if (!consent) {
-      setShow(true);
-    }
-  }, []);
-
   const loadTrackingPixels = () => {
     try {
+      if (typeof window === 'undefined') return;
       const metaPixelId = process.env.NEXT_PUBLIC_META_PIXEL_ID;
       const gaId = process.env.NEXT_PUBLIC_GA_ID;
       const gAdsId = process.env.NEXT_PUBLIC_GOOGLE_ADS_ID;
 
       // Meta Pixel direct injection
-      if (metaPixelId && typeof window !== 'undefined' && !window.fbq) {
+      if (metaPixelId && !window.fbq) {
         !(function (f, b, e, v, n, t, s) {
           if (f.fbq) return;
           n = f.fbq = function () {
@@ -43,10 +34,11 @@ export default function CookieConsentBanner() {
         })(window, document, 'script', 'https://connect.facebook.net/en_US/fbevents.js');
         window.fbq('init', metaPixelId);
         window.fbq('track', 'PageView');
+        window.__mpvPageViewFiredPath = window.location.pathname;
       }
 
       // Google Analytics / Ads direct injection
-      if (gaId && typeof window !== 'undefined' && !document.getElementById('ga-script')) {
+      if (gaId && !document.getElementById('ga-script') && !window.gtag) {
         const script = document.createElement('script');
         script.id = 'ga-script';
         script.async = true;
@@ -62,11 +54,30 @@ export default function CookieConsentBanner() {
         if (gAdsId) {
           window.gtag('config', gAdsId);
         }
+        window.__mpvGaConfiguredPath = window.location.pathname;
       }
     } catch (e) {
       console.error('Error initializing analytics pixels', e);
     }
   };
+
+  useEffect(() => {
+    const consent = document.cookie
+      .split('; ')
+      .find((row) => row.startsWith('cookieConsent='));
+
+    let active = true;
+    if (!consent) {
+      queueMicrotask(() => {
+        if (active) setShow(true);
+      });
+    } else if (consent.includes('true')) {
+      loadTrackingPixels();
+    }
+    return () => {
+      active = false;
+    };
+  }, []);
 
   const acceptCookies = () => {
     document.cookie = 'cookieConsent=true; path=/; max-age=31536000; SameSite=Lax';

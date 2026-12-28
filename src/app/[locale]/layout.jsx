@@ -2,6 +2,7 @@ import '../globals.css';
 import { fontDisplay, fontBody } from '@/app/fonts.js';
 import QueryProvider from '@/providers/QueryProvider.jsx';
 import LayoutClientWrapper from '@/components/common/LayoutClientWrapper.jsx';
+import PixelPageView from '@/components/common/PixelPageView.jsx';
 import { NextIntlClientProvider } from 'next-intl';
 import { getMessages, getTranslations, setRequestLocale } from 'next-intl/server';
 import { notFound } from 'next/navigation';
@@ -134,6 +135,7 @@ export default async function RootLayout({ children, params }) {
       <body className="bg-[var(--bg-page)] text-[var(--text-main)] antialiased font-sans min-h-screen flex flex-col transition-colors" suppressHydrationWarning>
         <NextIntlClientProvider messages={messages}>
           <QueryProvider>
+            <PixelPageView />
             <LayoutClientWrapper>{children}</LayoutClientWrapper>
           </QueryProvider>
         </NextIntlClientProvider>

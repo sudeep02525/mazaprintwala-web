@@ -7,7 +7,6 @@ import OfferStrip from '@/components/common/OfferStrip.jsx';
 import Footer from '@/components/common/Footer.jsx';
 import CookieConsentBanner from '@/components/common/CookieConsentBanner.jsx';
 import { AuthHeader, AuthFooter } from '@/components/common/AuthChrome.jsx';
-import { track } from '@/lib/track.js';
 import { useAuthStore } from '@/store/authStore.js';
 
 if (typeof window !== 'undefined' && process.env.NODE_ENV === 'development') {
@@ -35,12 +34,13 @@ export default function LayoutClientWrapper({ children }) {
     checkAuth();
   }, [checkAuth]);
 
-  useEffect(() => {
-    track('PageView');
-  }, [pathname]);
-
   if (isCustomizer) {
-    return <main className="flex-1 h-screen flex flex-col">{children}</main>;
+    return (
+      <>
+        <main className="flex-1 h-screen flex flex-col">{children}</main>
+        <CookieConsentBanner />
+      </>
+    );
   }
 
   if (isAuthPage) {
@@ -49,6 +49,7 @@ export default function LayoutClientWrapper({ children }) {
         <AuthHeader />
         <main className="flex-1 flex flex-col justify-center">{children}</main>
         <AuthFooter />
+        <CookieConsentBanner />
       </div>
     );
   }
